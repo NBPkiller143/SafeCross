@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeCross 2.0 — Intelligent School-Zone Road Safety Command Center</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- PRINT HEADER (ONLY VISIBLE WHEN PRINTING REPORT) -->
+  <div class="print-only-header">
+    <h1>SafeCross 2.0 — School-Zone Road Safety Report</h1>
+    <p>Intelligent School-Zone Road Safety Command Center · Generated from Live Application Telemetry</p>
+  </div>
+
+  <!-- TOP TELEMETRY STATUS BAR -->
+  <div class="status-bar" role="status" aria-label="System Telemetry Bar">
+    <div class="status-bar-left">
+      <span class="sb-item">
+        <span class="live-dot" id="sbSystemDot"></span>
+        <strong id="sbSystemText" style="color:var(--text-primary)">System Online</strong>
+      </span>
+      <span class="sb-divider"></span>
+      <span class="sb-item mono" id="sbDateTime">-- --- ---- · --:--:--</span>
+      <span class="sb-divider"></span>
+      <span class="sb-item">Mode: <span class="mode-pill op-normal" id="sbOperatingMode">NORMAL FLOW</span></span>
+    </div>
+    <div class="status-bar-right">
+      <span class="mode-pill sim" id="sbHardwareBadge">SIMULATION MODE</span>
+      <button class="notif-btn" onclick="SafeCrossUI.openDrawer('notifDrawer')" title="Open Notification Center">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+        <span class="notif-badge zero" id="sbNotifCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="top-header">
+    <div class="brand" onclick="showPage('command')">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2L4 6v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V6l-8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1><span id="brandTitleText">SafeCross 2.0</span> <span class="brand-ver">COMMAND</span></h1>
+        <p id="brandSchoolText">Surakshit Bharat Model School · Smart Road Safety Command Center</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Primary Navigation">
+      <button class="nav-tab active" data-page="command" onclick="showPage('command', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Command Center
+      </button>
+      <button class="nav-tab" data-page="monitoring" onclick="showPage('monitoring', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        Live Monitoring
+      </button>
+      <button class="nav-tab" data-page="simulation" onclick="showPage('simulation', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Road Simulation
+      </button>
+      <button class="nav-tab" data-page="analytics" onclick="showPage('analytics', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </button>
+      <button class="nav-tab" data-page="incidents" onclick="showPage('incidents', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Incident Reports
+      </button>
+      <button class="nav-tab" data-page="hardware" onclick="showPage('hardware', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        Hardware
+      </button>
+      <button class="nav-tab" data-page="settings" onclick="showPage('settings', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-present" id="btnPresentationMode" onclick="SafeCrossEngine.startPresentationMode()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Presentation Mode
+      </button>
+      <button class="profile-btn" onclick="SafeCrossUI.openDrawer('profileDrawer')" title="Operator Profile & Project Brief">
+        <span class="profile-avatar">SC</span>
+        <span class="profile-meta">
+          <span>Safety Officer</span>
+          <small>Project Brief</small>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PRESENTATION / JUDGE DEMO MODE HUD -->
+  <div class="presentation-hud" id="presentationHud">
+    <div class="pres-left">
+      <span class="pres-badge">Judge Demo</span>
+      <div class="pres-step-info">
+        <strong id="presStepTitle">Step 1 of 13 — Judge Presentation Mode</strong>
+        <span id="presStepCaption">Initializing demonstration sequence...</span>
+      </div>
+    </div>
+    <div class="pres-progress-track">
+      <div class="pres-progress-fill" id="presProgressFill"></div>
+    </div>
+    <div class="pres-controls">
+      <button class="btn btn-sm btn-cyan" onclick="SafeCrossEngine.restartPresentationMode()">Restart Demo</button>
+      <button class="btn btn-sm btn-danger" onclick="SafeCrossEngine.exitPresentationMode()">Exit Presentation</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PAGE 1: COMMAND CENTER DASHBOARD
+       ==================================================================== -->
+  <main class="page active" id="page-command">
+    <!-- 6 Main KPI Analytics Cards -->
+    <section class="grid grid-6" style="margin-bottom:16px" aria-label="Primary Telemetry Metrics">
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span>Pedestrian Requests</span>
+          <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M10 10l2-2 3 3 3-1"/><path d="M12 8v7l-3 5"/><path d="M12 15l3 5"/></svg></span>
+        </div>
+        <div class="kpi-val mono" id="kpiRequests">0</div>
+        <div class="kpi-sub">Total crossing activations</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span>Safe Crossings</span>
+          <span class="kpi-icon" style="color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+        </div>
+        <div class="kpi-val mono" id="kpiSafe" style="color:var(--green-bright)">0</div>
+        <div class="kpi-sub">Completed without breach</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span>Danger Alerts</span>
+          <span class="kpi-icon" style="color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+        </div>
+        <div class="kpi-val mono" id="kpiDanger" style="color:var(--red-bright)">0</div>
+        <div class="kpi-sub">Threshold breaches logged</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span>Sensor Availability</span>
+          <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
+        </div>
+        <div class="kpi-val mono" id="kpiAvail">100%</div>
+        <div class="kpi-sub">Dual ultrasonic array</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span>System Uptime</span>
+          <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        </div>
+        <div class="kpi-val mono" id="kpiUptime">00:00:00</div>
+        <div class="kpi-sub">Active session runtime</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span>Traffic Status</span>
+          <span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg></span>
+        </div>
+        <div class="kpi-val sm" id="kpiTraffic" style="color:var(--green-bright)">NORMAL FLOW</div>
+        <div class="kpi-sub">Real-time signal state</div>
+      </div>
+    </section>
+
+    <!-- Centrepiece: Live Road Visualization + Traffic Control Panel -->
+    <section class="grid grid-command-main" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19L8 5m8 0l4 14M12 5v3m0 4v3m0 4v2"/></svg>
+            Live School-Zone Road Monitoring
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-primary" onclick="SafeCrossEngine.spawnVehicle()">Spawn Vehicle</button>
+            <button class="btn btn-sm btn-amber" onclick="SafeCrossEngine.simApproachingVehicle()">Approaching</button>
+            <button class="btn btn-sm btn-danger" onclick="SafeCrossEngine.simDangerScenario()">Danger Scenario</button>
+          </div>
+        </div>
+        <div class="road-canvas-wrap" id="roadContainerCommand"></div>
+        <div class="road-legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--cyan)"></span>Safe (&gt;2x threshold)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--amber)"></span>Warning (&le;2x threshold)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--red)"></span>Danger (&le;threshold)</span>
+          </div>
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">Interactive Top-Down Telemetry</span>
+        </div>
+      </div>
+
+      <!-- Traffic Control Panel -->
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+        <div class="card-head" style="margin-bottom:0">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="3"/></svg>
+            Traffic Control Panel
+          </div>
+          <span class="badge badge-green" id="signalStateBadge">GREEN</span>
+        </div>
+
+        <div class="traffic-panel-body">
+          <div class="signal-housing" aria-label="Traffic Light Signal">
+            <div class="signal-lamp red" id="lampRed"></div>
+            <div class="signal-lamp yellow" id="lampYellow"></div>
+            <div class="signal-lamp green on" id="lampGreen"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;width:100%">
+            <div class="crossing-ring-wrap">
+              <div class="countdown-circle">
+                <svg viewBox="0 0 58 58">
+                  <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="4"/>
+                  <circle id="countdownProgress" cx="29" cy="29" r="24" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <div class="countdown-text" id="countdownNumber">10s</div>
+              </div>
+              <div>
+                <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase">Pedestrian Status</div>
+                <strong id="pedReqStatusText" style="font-size:0.9rem">Standby</strong>
+                <div style="font-size:0.74rem;margin-top:2px">Buzzer: <strong id="buzzerStateText" class="mono">OFF</strong></div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-cross-main" id="btnRequestCrossing" onclick="SafeCrossEngine.requestCrossing()">
+              Request Pedestrian Crossing
+            </button>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="btn btn-sm btn-amber" onclick="SafeCrossEngine.setCautionMode()">Toggle Caution</button>
+              <button class="btn btn-sm" id="simPauseBtn" onclick="SafeCrossEngine.toggleSimulation()">Pause Simulation</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:4px">
+            <span style="color:var(--text-secondary)">Danger Threshold (Simulation)</span>
+            <strong class="mono" style="color:var(--cyan)" id="cmdThresholdReadout">100 cm</strong>
+          </div>
+          <input type="range" id="cmdThresholdSlider" min="30" max="300" value="100" oninput="SafeCrossEngine.updateThreshold(this.value)">
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual Ultrasonic Sensors + Intelligent Alert Centre -->
+    <section class="grid grid-command-sub">
+      <div class="grid" style="gap:16px">
+        <!-- Sensor 01 -->
+        <div class="card">
+          <div class="sensor-card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              Sensor 01 · West Approach (GPIO 5 / 18)
+            </div>
+            <span class="badge badge-green" id="cmdS1Badge">SAFE</span>
+          </div>
+          <div class="sensor-reading-row">
+            <div class="sensor-cm mono" id="cmdS1Val">380 cm</div>
+            <span class="badge badge-cyan" id="cmdS1Src">SIMULATED DATA</span>
+          </div>
+          <div class="sensor-meter-wrap">
+            <div class="sensor-threshold-marker" id="cmdS1Marker" style="left:75%"></div>
+            <div class="sensor-meter-fill" id="cmdS1Bar" style="width:10%;background:var(--green)"></div>
+          </div>
+          <div class="sensor-meta-grid">
+            <div class="sensor-meta-cell"><span>Connection</span><strong id="cmdS1Conn">Simulated Online</strong></div>
+            <div class="sensor-meta-cell"><span>Detection</span><strong id="cmdS1Det">Clear</strong></div>
+            <div class="sensor-meta-cell"><span>Effective Range</span><strong>2–400 cm</strong></div>
+          </div>
+        </div>
+
+        <!-- Sensor 02 -->
+        <div class="card">
+          <div class="sensor-card-header">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              Sensor 02 · East Approach (GPIO 19 / 21)
+            </div>
+            <span class="badge badge-green" id="cmdS2Badge">SAFE</span>
+          </div>
+          <div class="sensor-reading-row">
+            <div class="sensor-cm mono" id="cmdS2Val">390 cm</div>
+            <span class="badge badge-cyan" id="cmdS2Src">SIMULATED DATA</span>
+          </div>
+          <div class="sensor-meter-wrap">
+            <div class="sensor-threshold-marker" id="cmdS2Marker" style="left:75%"></div>
+            <div class="sensor-meter-fill" id="cmdS2Bar" style="width:10%;background:var(--green)"></div>
+          </div>
+          <div class="sensor-meta-grid">
+            <div class="sensor-meta-cell"><span>Connection</span><strong id="cmdS2Conn">Simulated Online</strong></div>
+            <div class="sensor-meta-cell"><span>Detection</span><strong id="cmdS2Det">Clear</strong></div>
+            <div class="sensor-meta-cell"><span>Effective Range</span><strong>2–400 cm</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intelligent Alert Centre -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+            Intelligent Alert Centre
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm" onclick="SafeCrossUI.ackAllAlerts()">Ack All</button>
+            <button class="btn btn-sm" onclick="SafeCrossUI.clearResolvedAlerts()">Clear Resolved</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="btn btn-sm active-toggle" data-alert-filter="all" onclick="SafeCrossUI.setAlertFilter('all')">All</button>
+          <button class="btn btn-sm" data-alert-filter="CRITICAL" onclick="SafeCrossUI.setAlertFilter('CRITICAL')">Critical</button>
+          <button class="btn btn-sm" data-alert-filter="WARNING" onclick="SafeCrossUI.setAlertFilter('WARNING')">Warning</button>
+          <button class="btn btn-sm" data-alert-filter="INFO" onclick="SafeCrossUI.setAlertFilter('INFO')">Info</button>
+          <button class="btn btn-sm" data-alert-filter="SYSTEM" onclick="SafeCrossUI.setAlertFilter('SYSTEM')">System</button>
+        </div>
+        <div class="alert-list" id="alertListCommand"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================
+       PAGE 2: LIVE MONITORING
+       ==================================================================== -->
+  <section class="page" id="page-monitoring">
+    <div class="page-header">
+      <div>
+        <h2>Live School-Zone Road Monitoring</h2>
+        <p>Full-viewport top-down tactical road view with real-time lane telemetry and dual ultrasonic feeds.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="SafeCrossEngine.requestCrossing()">Request Crossing</button>
+        <button class="btn btn-amber" onclick="SafeCrossEngine.simApproachingVehicle()">Test Approach</button>
+        <button class="btn btn-danger" onclick="SafeCrossEngine.simDangerScenario()">Test Danger</button>
+      </div>
+    </div>
+
+    <div class="grid grid-road-monitor" style="margin-bottom:16px">
+      <div class="card">
+        <div class="road-canvas-wrap" id="roadContainerMonitor"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Live Lane Telemetry</div>
+          <span class="badge badge-green" id="roadTelemetryCondition">NORMAL FLOW</span>
+        </div>
+        <div class="telemetry-list">
+          <div class="telemetry-row"><label>Active Vehicle Distance</label><strong class="mono" id="roadTelemetryDist">Clear</strong></div>
+          <div class="telemetry-row"><label>Sensor 01 (West)</label><strong class="mono" id="roadTelemetryS1">380 cm</strong></div>
+          <div class="telemetry-row"><label>Sensor 02 (East)</label><strong class="mono" id="roadTelemetryS2">390 cm</strong></div>
+          <div class="telemetry-row"><label>Crossing Status</label><strong class="mono" id="roadTelemetryCrossing">Inactive</strong></div>
+          <div class="telemetry-row"><label>Active Alert</label><span class="badge badge-muted" id="roadTelemetryAlert">None</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="sensor-card-header">
+          <div class="card-title">Sensor 01 · West Approach</div>
+          <span class="badge badge-green" id="monS1Badge">SAFE</span>
+        </div>
+        <div class="sensor-reading-row">
+          <div class="sensor-cm mono" id="monS1Val">380 cm</div>
+          <span class="badge badge-cyan" id="monS1Src">SIMULATED DATA</span>
+        </div>
+        <div class="sensor-meter-wrap">
+          <div class="sensor-threshold-marker" id="monS1Marker" style="left:75%"></div>
+          <div class="sensor-meter-fill" id="monS1Bar" style="width:10%"></div>
+        </div>
+        <div class="sensor-meta-grid">
+          <div class="sensor-meta-cell"><span>Status</span><strong id="monS1Conn">Simulated Online</strong></div>
+          <div class="sensor-meta-cell"><span>Detection</span><strong id="monS1Det">Clear</strong></div>
+          <div class="sensor-meta-cell"><span>GPIO</span><strong>5 / 18</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sensor-card-header">
+          <div class="card-title">Sensor 02 · East Approach</div>
+          <span class="badge badge-green" id="monS2Badge">SAFE</span>
+        </div>
+        <div class="sensor-reading-row">
+          <div class="sensor-cm mono" id="monS2Val">390 cm</div>
+          <span class="badge badge-cyan" id="monS2Src">SIMULATED DATA</span>
+        </div>
+        <div class="sensor-meter-wrap">
+          <div class="sensor-threshold-marker" id="monS2Marker" style="left:75%"></div>
+          <div class="sensor-meter-fill" id="monS2Bar" style="width:10%"></div>
+        </div>
+        <div class="sensor-meta-grid">
+          <div class="sensor-meta-cell"><span>Status</span><strong id="monS2Conn">Simulated Online</strong></div>
+          <div class="sensor-meta-cell"><span>Detection</span><strong id="monS2Det">Clear</strong></div>
+          <div class="sensor-meta-cell"><span>GPIO</span><strong>19 / 21</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 3: ROAD SIMULATION STUDIO
+       ==================================================================== -->
+  <section class="page" id="page-simulation">
+    <div class="page-header">
+      <div>
+        <h2>Advanced Simulation Control Studio</h2>
+        <p>Test pedestrian crossing, ultrasonic thresholds, vehicle approach speeds, and system faults without physical ESP32 hardware.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-amber" id="simPauseBtn2" onclick="SafeCrossEngine.toggleSimulation()">Pause Simulation</button>
+        <button class="btn btn-danger" onclick="SafeCrossEngine.resetSimulation()">Reset Simulation</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="road-canvas-wrap" id="roadContainerSim"></div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Distance &amp; Sensor Controls</div></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px">
+              <span>Simulated Vehicle Distance</span>
+              <strong class="mono" style="color:var(--cyan)" id="simDistReadout">400 cm</strong>
+            </div>
+            <input type="range" id="simDistSlider" min="10" max="400" value="400" oninput="SafeCrossEngine.setVehicleDist(this.value)">
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px">
+              <span>Danger Threshold</span>
+              <strong class="mono" style="color:var(--cyan)" id="simThresholdReadout">100 cm</strong>
+            </div>
+            <input type="range" id="simThresholdSlider" min="30" max="300" value="100" oninput="SafeCrossEngine.updateThreshold(this.value)">
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:6px">Target Approach Lane</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="btn btn-sm active-toggle" id="btnSensor1Target" onclick="SafeCrossEngine.setTargetSensor(1)">Sensor 01 (West)</button>
+              <button class="btn btn-sm" id="btnSensor2Target" onclick="SafeCrossEngine.setTargetSensor(2)">Sensor 02 (East)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Timing &amp; Vehicle Physics</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label for="simSpeedSelect" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">Vehicle Speed Profile</label>
+            <select class="select" id="simSpeedSelect" onchange="SafeCrossEngine.setVehicleSpeed(this.value)">
+              <option value="1">Slow (School Zone Crawl)</option>
+              <option value="2" selected>Medium (Urban Approach)</option>
+              <option value="3">Fast (Speeding Violation)</option>
+            </select>
+          </div>
+          <div>
+            <label for="simDurationInput" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">Crossing Timer Duration (seconds)</label>
+            <input class="input mono" type="number" id="simDurationInput" min="5" max="30" value="10" onchange="SafeCrossEngine.setCrossingDuration(this.value)">
+          </div>
+          <div>
+            <label for="scenarioSelector" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">Scenario Selector</label>
+            <div style="display:flex;gap:8px">
+              <select class="select" id="scenarioSelector">
+                <option value="safe">Safe Vehicle Pass</option>
+                <option value="approaching">Approaching Vehicle Warning</option>
+                <option value="danger">Critical Danger Breach</option>
+                <option value="spawn">Spawn Vehicle Only</option>
+              </select>
+              <button class="btn btn-cyan" onclick="SafeCrossEngine.runSelectedScenario(document.getElementById('scenarioSelector').value)">Run</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Quick Scenario Triggers</div></div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <button class="btn btn-primary" onclick="SafeCrossEngine.requestCrossing()">Activate Pedestrian Crossing</button>
+          <button class="btn" onclick="SafeCrossEngine.spawnVehicle()">Spawn Vehicle</button>
+          <button class="btn btn-green" onclick="SafeCrossEngine.simSafeVehicle()">Safe Vehicle Scenario</button>
+          <button class="btn btn-amber" onclick="SafeCrossEngine.simApproachingVehicle()">Approaching Vehicle Scenario</button>
+          <button class="btn btn-danger" onclick="SafeCrossEngine.simDangerScenario()">Danger Scenario</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 4: ADVANCED ANALYTICS DASHBOARD
+       ==================================================================== -->
+  <section class="page" id="page-analytics">
+    <div class="page-header">
+      <div>
+        <h2>Traffic &amp; Safety Analytics</h2>
+        <p>Performance telemetry derived from actual recorded session data, with optional explicitly-labeled demo preview.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+        <button class="btn btn-sm active-toggle" data-tf="today" onclick="SafeCrossUI.setTimeframe('today')">Today</button>
+        <button class="btn btn-sm" data-tf="7d" onclick="SafeCrossUI.setTimeframe('7d')">Last 7 Days</button>
+        <button class="btn btn-sm" data-tf="30d" onclick="SafeCrossUI.setTimeframe('30d')">Last 30 Days</button>
+        <button class="btn btn-sm btn-cyan" onclick="SafeCrossEngine.exportAnalyticsCSV()">Export CSV</button>
+        <button class="btn btn-sm" onclick="SafeCrossEngine.printReport()">Printable PDF Report</button>
+      </div>
+    </div>
+
+    <div class="demo-data-banner no-print" id="analyticsDemoBanner">
+      <span id="analyticsBannerText">LIVE RECORDED DATA: Displaying actual session telemetry.</span>
+      <button class="btn btn-sm btn-amber" id="btnToggleSampleAnalytics" onclick="SafeCrossUI.toggleSampleAnalytics()">Preview Sample Data (DEMO)</button>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:16px">
+      <div class="card kpi-card"><div class="kpi-top"><span>Total Crossing Sessions</span></div><div class="kpi-val mono" id="anaTotalSessions">0</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Danger Events</span></div><div class="kpi-val mono" id="anaDangerEvents" style="color:var(--red-bright)">0</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Average Sensor Distance</span></div><div class="kpi-val mono" id="anaAvgDist">—</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>System Availability</span></div><div class="kpi-val mono" id="anaAvail" style="color:var(--green-bright)">100%</div></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Pedestrian Requests Over Time</div></div>
+        <div class="chart-box"><canvas id="chartRequests"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Safe vs Danger Events</div></div>
+        <div class="chart-box"><canvas id="chartSafeDanger"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Sensor Detection Frequency</div></div>
+        <div class="chart-box"><canvas id="chartSensors"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Traffic Activity Breakdown</div></div>
+        <div class="chart-box"><canvas id="chartDaily"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 5: INCIDENT MANAGEMENT
+       ==================================================================== -->
+  <section class="page" id="page-incidents">
+    <div class="page-header">
+      <div>
+        <h2>Incident Management &amp; Audit Log</h2>
+        <p>Track, filter, acknowledge, resolve, and export critical crossing breaches and system warnings.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+        <button class="btn btn-cyan" onclick="SafeCrossEngine.exportIncidentsCSV()">Export Incident CSV</button>
+        <button class="btn" onclick="SafeCrossEngine.printReport()">Print Report</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px" class="no-print">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm active-toggle" data-inc-filter="all" onclick="SafeCrossUI.setIncidentFilter('all')">All Incidents</button>
+          <button class="btn btn-sm" data-inc-filter="critical" onclick="SafeCrossUI.setIncidentFilter('critical')">Critical</button>
+          <button class="btn btn-sm" data-inc-filter="warning" onclick="SafeCrossUI.setIncidentFilter('warning')">Warning</button>
+          <button class="btn btn-sm" data-inc-filter="resolved" onclick="SafeCrossUI.setIncidentFilter('resolved')">Resolved</button>
+        </div>
+        <div style="width:260px;max-width:100%">
+          <input class="input" type="search" placeholder="Search ID, source, description..." oninput="SafeCrossUI.setIncidentSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Incident ID</th>
+              <th>Date &amp; Time</th>
+              <th>Severity</th>
+              <th>Detection Source</th>
+              <th>Distance</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="incidentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 6: HARDWARE MANAGEMENT
+       ==================================================================== -->
+  <section class="page" id="page-hardware">
+    <div class="page-header">
+      <div>
+        <h2>ESP32 Hardware &amp; Integration Architecture</h2>
+        <p>Pin mapping, electrical safety guidelines, and truthful hardware/simulation connection status.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-cyan" onclick="SafeCrossUI.switchHardwareMode('SIMULATION')">Simulation Mode</button>
+        <button class="btn btn-amber" onclick="SafeCrossUI.switchHardwareMode('HARDWARE')">Attempt Hardware Mode</button>
+      </div>
+    </div>
+
+    <div class="grid grid-command-sub" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Controller &amp; Link Diagnostics</div>
+          <span class="badge badge-cyan" id="hwModeLabel">SIMULATION MODE</span>
+        </div>
+        <div class="telemetry-list">
+          <div class="telemetry-row"><label>Controller Status</label><strong id="hwControllerState">Simulated ESP32 Active</strong></div>
+          <div class="telemetry-row"><label>Wi-Fi / Transport</label><strong id="hwWifiState">Simulated Local Loop</strong></div>
+          <div class="telemetry-row"><label>Sensor 01 Status</label><strong class="mono" id="hwSensor1State">Active</strong></div>
+          <div class="telemetry-row"><label>Sensor 02 Status</label><strong class="mono" id="hwSensor2State">Active</strong></div>
+          <div class="telemetry-row"><label>Last Communication</label><strong class="mono" id="hwLastComm">Simulation Loop Active</strong></div>
+          <div class="telemetry-row"><label>Power Architecture</label><strong>5V USB / Power Bank → VIN / GND</strong></div>
+        </div>
+
+        <div id="hwErrorNote" style="display:none;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--red-dim);border:1px solid rgba(239,68,68,0.3);color:var(--red-bright);font-size:0.8rem"></div>
+
+        <div style="margin-top:14px">
+          <label for="hwEndpointInput" style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:5px">Future ESP32 WebSocket / Bridge Endpoint</label>
+          <input class="input mono" id="hwEndpointInput" value="ws://192.168.4.1/ws">
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-sm" onclick="SafeCrossEngine.toggleSensorOnline(1)">Toggle Sensor 01 Fault</button>
+          <button class="btn btn-sm" onclick="SafeCrossEngine.toggleSensorOnline(2)">Toggle Sensor 02 Fault</button>
+          <button class="btn btn-sm" onclick="SafeCrossEngine.toggleControllerOnline()">Toggle Controller Fault</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">ESP32 GPIO Pin Configuration</div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Component</th><th>GPIO</th><th>Mode</th><th>Notes</th></tr>
+            </thead>
+            <tbody id="hardwarePinTable"></tbody>
+          </table>
+        </div>
+
+        <div class="hw-safety-callout" style="margin-top:14px">
+          <strong>CRITICAL HARDWARE SAFETY — 5V ECHO VOLTAGE DIVIDER:</strong><br>
+          HC-SR04 Ultrasonic Sensor ECHO pins (GPIO 18 &amp; GPIO 21) output <strong>5V</strong> logic, whereas ESP32 GPIO pins are strictly <strong>3.3V tolerant</strong>. Always wire a resistive voltage divider (e.g., <strong>1 kΩ</strong> from ECHO to GPIO + <strong>2 kΩ</strong> from GPIO to GND → ~3.33V) to prevent permanent microcontroller damage.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 7: SYSTEM SETTINGS
+       ==================================================================== -->
+  <section class="page" id="page-settings">
+    <div class="page-header">
+      <div>
+        <h2>System Configuration &amp; Preferences</h2>
+        <p>Persistent configuration stored locally in browser storage (<span class="mono">localStorage</span>).</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-green" id="settingsSavedMsg" style="display:none">Settings Saved</span>
+        <button type="button" class="btn btn-danger btn-sm" onclick="SafeCrossEngine.resetDefaultSettings(); SafeCrossUI.syncSettingsForm();">Restore Defaults</button>
+      </div>
+    </div>
+
+    <form class="grid grid-2" onsubmit="SafeCrossUI.saveSettingsFromForm(event)">
+      <div class="card">
+        <div class="card-head"><div class="card-title">School &amp; Safety Parameters</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label for="setSchoolName" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">School Name</label>
+            <input class="input" id="setSchoolName" required>
+          </div>
+          <div>
+            <label for="setSystemName" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">System Display Title</label>
+            <input class="input" id="setSystemName" required>
+          </div>
+          <div class="grid grid-2">
+            <div>
+              <label for="setThreshold" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">Danger Threshold (cm)</label>
+              <input class="input mono" type="number" id="setThreshold" min="30" max="300" required>
+            </div>
+            <div>
+              <label for="setDuration" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">Crossing Duration (sec)</label>
+              <input class="input mono" type="number" id="setDuration" min="5" max="30" required>
+            </div>
+          </div>
+          <div>
+            <label for="setSpeed" style="display:block;font-size:0.78rem;color:var(--text-secondary);margin-bottom:5px">Default Simulation Vehicle Speed</label>
+            <select class="select" id="setSpeed">
+              <option value="1">Slow</option>
+              <option value="2">Medium</option>
+              <option value="3">Fast</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Alert, Simulation &amp; Display Preferences</div></div>
+        <div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Browser Push Notifications</strong>
+              <small>Only triggers when browser permission is granted locally.</small>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" class="btn btn-sm" onclick="SafeCrossUI.requestBrowserNotificationPermission()">Grant</button>
+              <label class="switch"><input type="checkbox" id="setNotif"><span class="switch-slider"></span></label>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Web Audio Warning Tone</strong>
+              <small>Synthesize local buzzer sound during crossing &amp; critical alerts.</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setAudio"><span class="switch-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Auto-Log Approaching Warnings</strong>
+              <small>Record warning events when vehicles enter 2x danger zone.</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setAutoWarn"><span class="switch-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Ambient Ultrasonic Jitter</strong>
+              <small>Realistic minor sensor variance while simulation is idle.</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setJitter"><span class="switch-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Architectural Background Grid</strong>
+              <small>Display subtle command-center coordinate grid.</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setGrid"><span class="switch-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Compact Layout Density</strong>
+              <small>Tighter padding for smaller laptop or tablet viewports.</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setCompact"><span class="switch-slider"></span></label>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end">
+          <button type="button" class="btn btn-danger" onclick="SafeCrossEngine.resetSimulation()">Clear Stored History</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- CRITICAL DANGER FLOATING ALERT BANNER -->
+  <div class="critical-toast" id="criticalToast" role="alert">
+    <div class="critical-toast-head">
+      <div class="critical-toast-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        CRITICAL CROSSING ALERT
+      </div>
+      <span class="badge badge-red">FLASHING RED</span>
+    </div>
+    <p id="criticalToastDesc" style="font-size:0.84rem;color:var(--text-primary);margin-bottom:8px">Vehicle detected inside danger zone!</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;color:var(--text-secondary)">
+      <span>Buzzer &amp; Stop Signal Active</span>
+      <button class="btn btn-sm" onclick="SafeCrossEngine.clearDanger()">Override / Clear</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION DRAWER -->
+  <div class="drawer-backdrop" id="notifDrawer" onclick="if(event.target===this) SafeCrossUI.closeDrawer('notifDrawer')">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="font-size:1.05rem">Notification &amp; Alert History</h3>
+        <button class="btn btn-sm" onclick="SafeCrossUI.closeDrawer('notifDrawer')">Close</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-cyan" onclick="SafeCrossUI.ackAllAlerts()">Acknowledge All</button>
+        <button class="btn btn-sm" onclick="SafeCrossUI.clearResolvedAlerts()">Clear Resolved</button>
+      </div>
+      <div class="alert-list" id="drawerAlertList" style="max-height:none"></div>
+    </div>
+  </div>
+
+  <!-- USER PROFILE & CONCEPT DOCUMENT BRIEF DRAWER -->
+  <div class="drawer-backdrop" id="profileDrawer" onclick="if(event.target===this) SafeCrossUI.closeDrawer('profileDrawer')">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="font-size:1.05rem">Operator &amp; Project Brief</h3>
+        <button class="btn btn-sm" onclick="SafeCrossUI.closeDrawer('profileDrawer')">Close</button>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="profile-avatar" style="width:40px;height:40px;font-size:0.9rem">SC</span>
+          <div>
+            <strong>School Safety Officer</strong>
+            <div style="font-size:0.76rem;color:var(--text-secondary)">SafeCross 2.0 · Surakshit Bharat Initiative</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <strong style="font-size:0.84rem;color:var(--cyan);display:block;margin-bottom:6px">Problem &amp; Solution</strong>
+        <p style="font-size:0.8rem;color:var(--text-secondary);line-height:1.55">
+          Students face severe collision risks at school crossings when vehicles fail to yield. SafeCross integrates a pedestrian activation button, RGB traffic LEDs, dual ultrasonic vehicle sensors, and audible buzzer alerts on an affordable ESP32 controller.
+        </p>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <strong style="font-size:0.84rem;color:var(--cyan);display:block;margin-bottom:6px">Prototype Cost Breakdown</strong>
+        <div class="telemetry-list" style="gap:6px">
+          <div class="telemetry-row"><label>ESP32 Controller</label><strong class="mono">₹500–700</strong></div>
+          <div class="telemetry-row"><label>Ultrasonic Sensors (×2)</label><strong class="mono">₹150–250</strong></div>
+          <div class="telemetry-row"><label>LEDs, Resistors, Buzzer &amp; Button</label><strong class="mono">₹100–200</strong></div>
+          <div class="telemetry-row"><label>Breadboard, Wiring, Power &amp; Case</label><strong class="mono">₹300–600</strong></div>
+          <div class="telemetry-row"><label>Total Prototype</label><strong class="mono" style="color:var(--cyan)">≈ ₹1,500–2,500</strong></div>
+        </div>
+        <p style="font-size:0.74rem;color:var(--text-muted);margin-top:8px">Outdoor weatherproof installation: ≈ ₹5,000–10,000 per site.</p>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <strong style="font-size:0.84rem;color:var(--cyan);display:block;margin-bottom:6px">Scope &amp; Known Limitations</strong>
+        <p style="font-size:0.78rem;color:var(--text-secondary);line-height:1.55">
+          • Beneficiaries: Students, parents, teachers, drivers, hospital visitors.<br>
+          • Future Scope: Solar power, vehicle speed calculation, Wi-Fi telemetry, radar/IR sensors.<br>
+          • Limitations: Ultrasonic range ~2–4m; affected by weather/angle; supports but does not replace traffic enforcement.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
