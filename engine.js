@@ -12,7 +12,7 @@
 
   const DEFAULT_SETTINGS = {
     schoolName: 'Surakshit Bharat Model School',
-    systemName: 'SafeCross 2.0',
+    systemName: 'SafeCross 3.0',
     dangerThreshold: 100,
     crossingDuration: 10,
     browserNotifications: false,
@@ -258,9 +258,74 @@
     // Uptime & Presentation
     startTime: Date.now(),
     presentationMode: false,
+    presentationPaused: false,
     presentationStep: 0,
     presentationCaption: '',
-    presentationSnapshot: null
+    presentationSnapshot: null,
+
+    // SafeCross 3.0 — AI Vision State (Single Source of Truth)
+    vision: {
+      mode: 'SIMULATION', // 'SIMULATION' | 'LIVE_CAMERA'
+      cameraActive: false,
+      cameraStatus: 'Standby',
+      selectedCameraId: '',
+      backendOnline: false,
+      modelAvailable: false,
+      modelName: null,
+      modelError: 'Checking local Flask AI backend...',
+      processingStatus: 'Idle',
+      processingMs: 0,
+      recordingEnabled: false,
+      simRunning: false,
+      confidenceThreshold: 0.4,
+      zone: { x: 0.22, y: 0.30, w: 0.56, h: 0.52 },
+      detections: [],
+      counts: {
+        totalVehicles: 0,
+        car: 0,
+        motorcycle: 0,
+        bus: 0,
+        truck: 0,
+        bicycle: 0,
+        person: 0,
+        currentObjects: 0
+      },
+      zoneOccupancy: {
+        vehiclePresent: false,
+        pedestrianPresent: false,
+        occupiedCount: 0
+      },
+      history: []
+    },
+
+    // SafeCross 3.0 — Rule-Based Intelligent Risk Analysis
+    risk: {
+      category: 'SAFE', // 'SAFE' | 'WARNING' | 'CRITICAL'
+      trigger: 'None',
+      source: 'Rule-Based Fusion Engine',
+      sensorReading: 'S1: 380 cm · S2: 390 cm',
+      visionSummary: 'AI Vision standby',
+      timestamp: new Date().toLocaleTimeString('en-GB'),
+      explanation: 'No configured danger or warning condition detected across ultrasonic sensors and virtual school zone.',
+      provenance: 'Rule-Based Assessment + Simulated Sensor Telemetry'
+    },
+
+    // SafeCross 3.0 — Digital Twin State
+    digitalTwin: {
+      viewMode: '3D', // '3D' | '2D'
+      showSensors: true,
+      showPaths: true,
+      showDangerZones: true,
+      showLabels: true,
+      zoneLengthCm: 200,
+      simSpeedMultiplier: 1,
+      activeScenario: 'idle',
+      cameraYaw: -0.58,
+      cameraPitch: 0.62,
+      cameraZoom: 1.0,
+      vehicles: [],
+      timeline: []
+    }
   };
 
   // Optional lightweight Web Audio beep (only when user enables audioBuzzer)
@@ -535,6 +600,178 @@
       }
 
       notifyUI('sensors');
+      this.evaluateRisk();
+    },
+
+    // ======================================================================
+    // SafeCross 3.0 — AI Vision + Rule-Based Risk Analysis + Digital Twin Sync
+    // ======================================================================
+    createAlert: function (type, description, sensorLabel, distanceCm) {
+      return createAlert(type, description, sensorLabel, distanceCm);
+    },
+
+    createIncident: function (severity, source, distanceCm, description) {
+      return createIncident(severity, source, distanceCm, description);
+    },
+
+    notifyUI: function (reason) {
+      notifyUI(reason);
+    },
+
+    updateVisionState(patch) {
+      Object.assign(state.vision, patch);
+      notifyUI('vision');
+    },
+
+    recordVisionDetections(detections, sourceKind, processingMs) {
+      const z = state.vision.zone;
+      let vehInZone = false;
+      let pedInZone = false;
+      let zoneCount = 0;
+      const counts = {
+        totalVehicles: 0,
+        car: 0,
+        motorcycle: 0,
+        bus: 0,
+        truck: 0,
+        bicycle: 0,
+        person: 0,
+        currentObjects: detections.length
+      };
+
+      const mapped = detections.map((d, idx) => {
+        const [x1, y1, x2, y2] = d.bbox_norm;
+        const cx = (x1 + x2) / 2;
+        const cy = (y1 + y2) / 2;
+        const inZone = cx >= z.x && cx <= (z.x + z.w) && cy >= z.y && cy <= (z.y + z.h);
+        const cls = d.class;
+        if (cls === 'person') {
+          counts.person++;
+          if (inZone) pedInZone = true;
+        } else if (counts[cls] !== undefined) {
+          counts[cls]++;
+          counts.totalVehicles++;
+          if (inZone) vehInZone = true;
+        }
+        if (inZone) zoneCount++;
+        return {
+          id: idx + 1,
+          class: cls,
+          confidence: d.confidence,
+          bbox_norm: d.bbox_norm,
+          inZone,
+          source: sourceKind, // 'LIVE_AI' | 'SIMULATED_DEMO'
+          timestamp: new Date().toLocaleTimeString('en-GB')
+        };
+      });
+
+      state.vision.detections = mapped;
+      state.vision.counts = counts;
+      state.vision.zoneOccupancy = {
+        vehiclePresent: vehInZone,
+        pedestrianPresent: pedInZone,
+        occupiedCount: zoneCount
+      };
+      state.vision.processingMs = processingMs || 0;
+
+      if (mapped.length > 0) {
+        const top = mapped[0];
+        const tag = sourceKind === 'LIVE_AI' ? 'LIVE AI' : 'SIMULATED DEMO';
+        const last = state.vision.history[0];
+        if (!last || last.summary !== `${counts.totalVehicles} veh / ${counts.person} ped` || last.source !== tag) {
+          state.vision.history.unshift({
+            time: new Date().toLocaleTimeString('en-GB'),
+            source: tag,
+            summary: `${counts.totalVehicles} veh / ${counts.person} ped`,
+            topClass: top.class,
+            confidence: Math.round(top.confidence * 100) + '%',
+            inZone: zoneCount > 0
+          });
+          if (state.vision.history.length > 30) state.vision.history.length = 30;
+        }
+      }
+
+      this.evaluateRisk();
+      notifyUI('visionDetections');
+    },
+
+    evaluateRisk() {
+      const s1Cls = classifyDistance(state.sensor1, state.sensor1Online);
+      const s2Cls = classifyDistance(state.sensor2, state.sensor2Online);
+      const v = state.vision;
+      const vehInZone = v.zoneOccupancy.vehiclePresent;
+      const pedInZone = v.zoneOccupancy.pedestrianPresent;
+      const isVisionSim = v.mode !== 'LIVE_CAMERA' || !v.modelAvailable;
+      const visionSourceLabel = v.detections.length
+        ? (isVisionSim ? 'AI Vision (Simulated Demo)' : `YOLO (${v.modelName || 'Live'})`)
+        : 'AI Vision (Idle)';
+
+      const sensorStr = `S1: ${state.sensor1Online ? state.sensor1 + ' cm' : 'OFFLINE'} · S2: ${state.sensor2Online ? state.sensor2 + ' cm' : 'OFFLINE'}`;
+      const visionStr = `${v.counts.totalVehicles} vehicles, ${v.counts.person} pedestrians${vehInZone || pedInZone ? ' (Zone Occupied)' : ''}`;
+
+      let category = 'SAFE';
+      let trigger = 'No active danger conditions';
+      let source = 'Ultrasonic Array + Rule Engine';
+      let explanation = 'All ultrasonic lanes clear and no conflicting vehicle/pedestrian zone occupancy detected.';
+
+      if (state.dangerActive) {
+        category = 'CRITICAL';
+        trigger = `Vehicle <= ${state.dangerThreshold} cm threshold during active crossing`;
+        source = `Sensor 0${state.dangerSensor || state.targetSensor} + Crossing Controller${vehInZone ? ' + ' + visionSourceLabel : ''}`;
+        explanation = 'Ultrasonic sensor measured a vehicle inside the danger zone while pedestrian crossing is RED. Flashing alert & buzzer engaged.';
+      } else if (state.crossingActive && vehInZone && (s1Cls === 'WARNING' || s2Cls === 'WARNING')) {
+        category = 'CRITICAL';
+        trigger = 'Active crossing + Ultrasonic WARNING + Vision vehicle inside school zone';
+        source = `${visionSourceLabel} + Ultrasonic Sensors`;
+        explanation = 'Multi-modal risk rule triggered: approaching vehicle detected on ultrasonic sensor AND vehicle detected inside virtual school zone during active crossing.';
+      } else if (s1Cls === 'WARNING' || s2Cls === 'WARNING') {
+        category = 'WARNING';
+        trigger = `Vehicle inside warning band (${state.dangerThreshold + 1}–${state.dangerThreshold * 2} cm)`;
+        source = s1Cls === 'WARNING' ? 'Sensor 01 (West)' : 'Sensor 02 (East)';
+        explanation = 'Ultrasonic telemetry indicates an approaching vehicle nearing the school-zone crossing.';
+      } else if (vehInZone && pedInZone) {
+        category = 'WARNING';
+        trigger = 'Concurrent vehicle & pedestrian presence in virtual school zone';
+        source = visionSourceLabel;
+        explanation = 'Vision ROI shows both vehicle and pedestrian inside the monitored school-zone region (camera does not measure physical cm distance).';
+      } else if (state.cautionManual || state.crossingActive) {
+        category = 'WARNING';
+        trigger = state.crossingActive ? 'Pedestrian crossing active' : 'Manual yellow caution signal';
+        source = 'Traffic Controller';
+        explanation = state.crossingActive
+          ? 'Pedestrians actively crossing; sensors monitoring both lanes for non-yielding vehicles.'
+          : 'Traffic signal placed in caution mode; heightened attention required.';
+      }
+
+      const provenanceParts = [];
+      provenanceParts.push(SafeCrossHardware.mode === 'HARDWARE' && SafeCrossHardware.controllerConnected ? 'Real ESP32 Sensors' : 'Simulated Ultrasonic Data');
+      if (v.detections.length > 0) {
+        provenanceParts.push(isVisionSim ? 'Simulated AI Vision Demo' : 'Live YOLO AI Detection');
+      }
+      provenanceParts.push('Transparent Rule-Based Logic');
+
+      state.risk = {
+        category,
+        trigger,
+        source,
+        sensorReading: sensorStr,
+        visionSummary: visionStr,
+        timestamp: new Date().toLocaleTimeString('en-GB'),
+        explanation,
+        provenance: provenanceParts.join(' · ')
+      };
+      notifyUI('risk');
+      return state.risk;
+    },
+
+    logTwinTimeline(text, severity) {
+      state.digitalTwin.timeline.unshift({
+        time: new Date().toLocaleTimeString('en-GB'),
+        text,
+        severity: severity || 'INFO'
+      });
+      if (state.digitalTwin.timeline.length > 25) state.digitalTwin.timeline.length = 25;
+      notifyUI('twinTimeline');
     },
 
     requestCrossing() {
@@ -952,66 +1189,94 @@
         notifyUI('presentation');
       };
 
-      // Step 1: Branding & Command Center
-      setStep(1, 'SafeCross 2.0 Command Center active — Intelligent School-Zone Road Safety.', 'command');
+      // Step 1: SafeCross School-Zone Environment
+      setStep(1, 'Step 1/16: Displaying SafeCross 3.0 Digital Twin & Command Center school-zone environment.', 'digital-twin');
 
-      // Step 2: Normal traffic conditions
-      schedule(1800, () => {
-        setStep(2, 'Normal Traffic: Green signal active, both ultrasonic lanes clear (~385 cm).', 'command');
+      // Step 2: Normal traffic
+      schedule(1600, () => {
+        setStep(2, 'Step 2/16: Normal Traffic — Green signal active; both approach lanes clear.', 'digital-twin');
       });
 
-      // Step 3: Student presses pedestrian crossing button
-      schedule(3800, () => {
-        setStep(3, 'Pedestrian Action: Student presses the crossing push button (GPIO 4).', 'command');
+      // Step 3 & 4: AI Vision detects a vehicle with class & confidence
+      schedule(3200, () => {
+        setStep(3, 'Step 3/16: AI Vision Center — Detecting vehicle entering virtual school-zone camera.', 'vision');
+        if (global.SafeCrossVision && typeof global.SafeCrossVision.runDemoFrame === 'function') {
+          global.SafeCrossVision.runDemoFrame('vehicle');
+        }
       });
 
-      // Step 4 & 5: Traffic signal turns RED & countdown starts
       schedule(5000, () => {
+        setStep(4, 'Step 4/16: AI Classification — Vehicle class & confidence displayed (labeled Simulated Demo unless model loaded).', 'vision');
+      });
+
+      // Step 5: Pedestrian approaching
+      schedule(6800, () => {
+        setStep(5, 'Step 5/16: Pedestrian Approaching — Student detected at crossing waiting area.', 'vision');
+        if (global.SafeCrossVision && typeof global.SafeCrossVision.runDemoFrame === 'function') {
+          global.SafeCrossVision.runDemoFrame('both');
+        }
+      });
+
+      // Step 6, 7, 8: Crossing request -> RED signal -> Countdown starts
+      schedule(8600, () => {
         this.requestCrossing();
-        setStep(4, 'Signal Override: Traffic signal turns RED; 10-second safe crossing countdown begins.', 'command');
+        this.logTwinTimeline('Demo pedestrian crossing activated (RED signal)', 'INFO');
+        setStep(6, 'Step 6–8/16: Pedestrian button pressed — Signal turns RED, 10s countdown starts across Dashboard & Digital Twin.', 'digital-twin');
       });
 
-      // Step 6: Ultrasonic sensors monitoring
-      schedule(7000, () => {
-        setStep(6, 'Dual Ultrasonic Telemetry: Sensor 01 (West) & Sensor 02 (East) actively scanning lanes.', 'command');
-      });
-
-      // Step 7: Approaching vehicle simulated
-      schedule(8800, () => {
-        setStep(7, 'Approaching Threat: Vehicle detected approaching West crossing lane.', 'command');
+      // Step 9 & 10: Simulate approaching vehicle + update ultrasonic sensor readings
+      schedule(11200, () => {
+        setStep(9, 'Step 9–10/16: Approaching Vehicle — Vehicle enters lane; Sensor 01 distance drops toward threshold.', 'digital-twin');
         this.setVehicleSpeed(2);
-        this.animateVehicle(155);
+        this.animateVehicle(145);
       });
 
-      // Step 8, 9, 10: Danger event below threshold, flashing red, animated critical alert
-      schedule(12200, () => {
-        setStep(8, 'CRITICAL BREACH: Vehicle enters < 100 cm danger zone — flashing RED & rapid buzzer!', 'command');
-        this.animateVehicle(48);
+      // Step 11, 12, 13: Trigger danger alert, highlight vehicle in Digital Twin, critical notification
+      schedule(14500, () => {
+        setStep(11, 'Step 11–13/16: DANGER ALERT — Vehicle breaches < 100 cm zone! Digital Twin highlights threat, buzzer & critical toast active.', 'digital-twin');
+        this.animateVehicle(46);
+        this.logTwinTimeline('CRITICAL: Vehicle entered danger zone at 46 cm', 'CRITICAL');
       });
 
-      // Step 11: Incident recorded
-      schedule(15800, () => {
-        setStep(11, 'Incident Logged: Critical violation recorded in Incident Reports with timestamp & distance.', 'incidents');
+      // Step 14: Event recorded in Incident Reports
+      schedule(18200, () => {
+        setStep(14, 'Step 14/16: Incident Recorded — Breach logged in Alert Centre & Incident Reports (tagged DEMO).', 'incidents');
       });
 
-      // Step 12: Updated analytics snapshot
-      schedule(18800, () => {
-        setStep(12, 'Safety Analytics: Metrics and event breakdown updated (isolated from genuine history).', 'analytics');
+      // Step 15: Updated Analytics
+      schedule(21000, () => {
+        setStep(15, 'Step 15/16: Analytics Updated — Metrics & charts reflect demo event without overwriting genuine history.', 'analytics');
       });
 
-      // Step 13: Vehicle retreats & system returns to normal mode
-      schedule(22000, () => {
+      // Step 16: Finish scenario & return to normal simulation mode
+      schedule(24000, () => {
         global.showPage('command');
-        state.sensor1 = 360;
-        state.vehicleDist = 360;
+        state.sensor1 = 380;
+        state.vehicleDist = 380;
+        state.vehicleActive = false;
         this.clearDanger();
         if (state.crossingActive) this.endCrossing();
-        setStep(13, 'Demo Complete: System restored to Normal Traffic Mode. Genuine historical data preserved.', 'command');
+        setStep(16, 'Step 16/16: Demonstration Complete — Returning to normal mode and restoring genuine historical data.', 'command');
       });
 
-      schedule(25500, () => {
+      schedule(27200, () => {
         this.exitPresentationMode();
       });
+    },
+
+    pausePresentationMode() {
+      if (!state.presentationMode) return;
+      state.presentationPaused = !state.presentationPaused;
+      if (state.presentationPaused) {
+        this._clearPresTimers();
+        this.stopVehicleAnimation();
+        state.simRunning = false;
+        state.presentationCaption = 'Demonstration Paused — Click Resume or Restart Demo.';
+      } else {
+        state.simRunning = true;
+        this.restartPresentationMode();
+      }
+      notifyUI('presentation');
     },
 
     exitPresentationMode() {
@@ -1025,6 +1290,7 @@
       state.dangerActive = false;
       state.dangerLoggedForCrossing = false;
       state.presentationMode = false;
+      state.presentationPaused = false;
       state.presentationStep = 0;
       state.presentationCaption = '';
       state.pedestrianProgress = 0;
@@ -1034,6 +1300,11 @@
       state.sensor2 = 390;
       this.setTrafficLight('green', false);
       this.setBuzzer(false, 'OFF');
+      state.vision.detections = [];
+      state.vision.counts = { totalVehicles: 0, car: 0, motorcycle: 0, bus: 0, truck: 0, bicycle: 0, person: 0, currentObjects: 0 };
+      state.vision.zoneOccupancy = { vehiclePresent: false, pedestrianPresent: false, occupiedCount: 0 };
+      state.digitalTwin.timeline = [];
+      this.evaluateRisk();
 
       // Restore genuine historical data cleanly
       if (state.presentationSnapshot) {

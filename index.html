@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SafeCross 2.0 — Intelligent School-Zone Road Safety Command Center</title>
+  <title>SafeCross 3.0 — AI Vision + Digital Twin Road Safety Command Center</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <!-- PRINT HEADER (ONLY VISIBLE WHEN PRINTING REPORT) -->
   <div class="print-only-header">
-    <h1>SafeCross 2.0 — School-Zone Road Safety Report</h1>
-    <p>Intelligent School-Zone Road Safety Command Center · Generated from Live Application Telemetry</p>
+    <h1>SafeCross 3.0 — School-Zone Road Safety Report</h1>
+    <p>AI Vision &amp; Digital Twin Intelligence · See. Predict. Protect.</p>
   </div>
 
   <!-- TOP TELEMETRY STATUS BAR -->
@@ -46,8 +46,8 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1><span id="brandTitleText">SafeCross 2.0</span> <span class="brand-ver">COMMAND</span></h1>
-        <p id="brandSchoolText">Surakshit Bharat Model School · Smart Road Safety Command Center</p>
+        <h1><span id="brandTitleText">SafeCross 3.0</span> <span class="brand-ver">AI + TWIN</span></h1>
+        <p id="brandSchoolText">Surakshit Bharat Model School · See. Predict. Protect.</p>
       </div>
     </div>
 
@@ -59,6 +59,14 @@
       <button class="nav-tab" data-page="monitoring" onclick="showPage('monitoring', this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
         Live Monitoring
+      </button>
+      <button class="nav-tab" data-page="vision" onclick="showPage('vision', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        AI Vision Center
+      </button>
+      <button class="nav-tab" data-page="digital-twin" onclick="showPage('digital-twin', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Digital Twin
       </button>
       <button class="nav-tab" data-page="simulation" onclick="showPage('simulation', this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
@@ -110,6 +118,7 @@
       <div class="pres-progress-fill" id="presProgressFill"></div>
     </div>
     <div class="pres-controls">
+      <button class="btn btn-sm" id="btnPresPause" onclick="SafeCrossEngine.pausePresentationMode()">Pause Demo</button>
       <button class="btn btn-sm btn-cyan" onclick="SafeCrossEngine.restartPresentationMode()">Restart Demo</button>
       <button class="btn btn-sm btn-danger" onclick="SafeCrossEngine.exitPresentationMode()">Exit Presentation</button>
     </div>
@@ -329,6 +338,28 @@
         <div class="alert-list" id="alertListCommand"></div>
       </div>
     </section>
+
+    <!-- Rule-Based Intelligent Risk Analysis Summary -->
+    <section class="card" style="margin-top:16px" aria-label="Intelligent Risk Analysis">
+      <div class="card-head">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+          AI-Assisted Rule-Based Risk Analysis
+        </div>
+        <span class="badge badge-green" id="cmdRiskBadge">SAFE</span>
+      </div>
+      <div class="risk-card-box" id="cmdRiskBox">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+          <strong id="cmdRiskTrigger" style="font-size:0.9rem">No active danger conditions</strong>
+          <span class="mono" id="cmdRiskTime" style="font-size:0.75rem;color:var(--text-muted)">--:--:--</span>
+        </div>
+        <p id="cmdRiskExplain" style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px">All ultrasonic lanes clear.</p>
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:0.75rem;color:var(--text-muted)">
+          <span>Source: <strong id="cmdRiskSource" style="color:var(--text-primary)">Ultrasonic Array</strong> · Sensors: <span class="mono" id="cmdRiskSensor">S1: 380 cm · S2: 390 cm</span></span>
+          <span class="badge badge-muted" id="cmdRiskProvenance">Rule-Based Assessment</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ====================================================================
@@ -405,6 +436,258 @@
           <div class="sensor-meta-cell"><span>Detection</span><strong id="monS2Det">Clear</strong></div>
           <div class="sensor-meta-cell"><span>GPIO</span><strong>19 / 21</strong></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 2B: AI VISION CENTER
+       ==================================================================== -->
+  <section class="page" id="page-vision">
+    <div class="page-header">
+      <div>
+        <h2>AI Vision Center — School-Zone Object Detection</h2>
+        <p>Local camera &amp; OpenCV/YOLO object detection paired with an explicitly labeled Simulation Mode when no model or camera is attached.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="badge badge-amber" id="visEngineBadge">LOCAL SIMULATION</span>
+        <span class="badge badge-cyan" id="visModeBadge">SIMULATION MODE</span>
+        <button class="btn btn-sm" onclick="SafeCrossVision.checkBackendStatus()">Check AI Backend</button>
+      </div>
+    </div>
+
+    <!-- Top Status Strip -->
+    <div class="grid grid-4" style="margin-bottom:16px">
+      <div class="card kpi-card"><div class="kpi-top"><span>AI Engine / Model</span></div><div class="kpi-val sm" id="visModelNote" style="font-size:0.84rem;color:var(--text-secondary)">Checking backend...</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Camera Status</span></div><div class="kpi-val sm" id="visCameraStatus">Standby</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Processing Status</span></div><div class="kpi-val sm mono" id="visProcStatus">Idle</div></div>
+      <div class="card kpi-card"><div class="kpi-top"><span>Current Object Count</span></div><div class="kpi-val mono" id="visCountCurrent">0</div></div>
+    </div>
+
+    <!-- Main Camera / Overlay + Side Panel -->
+    <div class="grid-vision-main" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Live Camera &amp; Virtual School-Zone Viewport</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select class="select" id="visionCameraSelect" style="width:auto;min-width:160px;padding:5px 8px;font-size:0.76rem"></select>
+            <button class="btn btn-sm btn-primary" onclick="SafeCrossVision.startCamera()">Start Camera</button>
+            <button class="btn btn-sm" onclick="SafeCrossVision.stopCamera()">Stop Camera</button>
+          </div>
+        </div>
+
+        <div class="vision-viewport">
+          <video id="visionVideo" muted playsinline></video>
+          <canvas id="visionOverlayCanvas"></canvas>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-cyan" onclick="SafeCrossVision.startSimulation()">Start Vision Sim</button>
+            <button class="btn btn-sm" onclick="SafeCrossVision.stopSimulation()">Stop Sim</button>
+            <button class="btn btn-sm" onclick="SafeCrossVision.setSimScenario('vehicle')">Sim: Vehicles</button>
+            <button class="btn btn-sm" onclick="SafeCrossVision.setSimScenario('pedestrian')">Sim: Pedestrians</button>
+            <button class="btn btn-sm btn-amber" onclick="SafeCrossVision.setSimScenario('both')">Sim: Mixed Zone</button>
+            <button class="btn btn-sm" onclick="SafeCrossVision.setSimScenario('clear')">Clear</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--text-secondary)">
+            <input type="checkbox" onchange="SafeCrossVision.toggleRecording(this.checked)"> Optional Session Recording (Off by Default)
+          </label>
+        </div>
+
+        <!-- Configurable Virtual School-Zone ROI -->
+        <div class="grid grid-4" style="margin-top:12px">
+          <div><label style="font-size:0.72rem;color:var(--text-muted)">Zone Left X</label><input type="range" min="0.05" max="0.5" step="0.02" value="0.22" oninput="SafeCrossVision.updateZone('x', this.value)"></div>
+          <div><label style="font-size:0.72rem;color:var(--text-muted)">Zone Top Y</label><input type="range" min="0.05" max="0.5" step="0.02" value="0.30" oninput="SafeCrossVision.updateZone('y', this.value)"></div>
+          <div><label style="font-size:0.72rem;color:var(--text-muted)">Zone Width</label><input type="range" min="0.2" max="0.85" step="0.02" value="0.56" oninput="SafeCrossVision.updateZone('w', this.value)"></div>
+          <div><label style="font-size:0.72rem;color:var(--text-muted)">Zone Height</label><input type="range" min="0.2" max="0.85" step="0.02" value="0.52" oninput="SafeCrossVision.updateZone('h', this.value)"></div>
+        </div>
+      </div>
+
+      <!-- Side Panel: Detection Analytics + Zone Occupancy + Risk Assessment -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Detection Analytics</div></div>
+          <div class="grid grid-2" style="gap:8px">
+            <div class="sensor-meta-cell"><span>Total Vehicles</span><strong class="mono" id="visCountVehicles">0</strong></div>
+            <div class="sensor-meta-cell"><span>Pedestrians</span><strong class="mono" id="visCountPed">0</strong></div>
+            <div class="sensor-meta-cell"><span>Cars</span><strong class="mono" id="visCountCars">0</strong></div>
+            <div class="sensor-meta-cell"><span>Motorcycles</span><strong class="mono" id="visCountMoto">0</strong></div>
+            <div class="sensor-meta-cell"><span>Buses</span><strong class="mono" id="visCountBus">0</strong></div>
+            <div class="sensor-meta-cell"><span>Zone Occupancy</span><strong class="mono" id="visZoneCount">0 object(s)</strong></div>
+          </div>
+          <div class="telemetry-list" style="margin-top:10px;gap:6px">
+            <div class="telemetry-row" style="padding:7px 10px"><label>Zone Vehicle Presence</label><span class="badge badge-muted" id="visZoneVehicle">Clear</span></div>
+            <div class="telemetry-row" style="padding:7px 10px"><label>Zone Pedestrian Presence</label><span class="badge badge-muted" id="visZonePed">Clear</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Intelligent Risk Assessment</div>
+            <span class="badge badge-green" id="visRiskBadge">SAFE</span>
+          </div>
+          <div class="risk-card-box" id="visRiskBox">
+            <strong id="visRiskTrigger" style="font-size:0.84rem;display:block;margin-bottom:4px">No active danger conditions</strong>
+            <p id="visRiskExplain" style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:6px">Sensors &amp; zone clear.</p>
+            <div style="font-size:0.72rem;color:var(--text-muted)">
+              <div id="visRiskSource">Source: Rule Engine</div>
+              <div class="mono" id="visRiskSensor">S1: 380 cm · S2: 390 cm</div>
+              <div id="visRiskProvenance" style="margin-top:4px;color:var(--cyan)">Rule-Based Assessment</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Detection History</div></div>
+          <div class="telemetry-list" id="visHistoryList" style="max-height:150px;overflow-y:auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Panel: Recent Detection Events & Privacy Notice -->
+    <div class="grid grid-command-sub">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Recent Detection Events</div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Class</th><th>Confidence</th><th>Zone</th><th>Origin</th></tr></thead>
+            <tbody id="visEventsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Privacy &amp; Ethical AI Safeguards</div></div>
+        <div class="privacy-banner">
+          <strong>Local Privacy Guarantee:</strong><br>
+          • All camera processing runs locally; footage is not stored by default.<br>
+          • No facial recognition, license-plate profiling, or individual student/driver identity tracking.<br>
+          • Camera detections do not measure physical distance (cm) or override traffic signals without ultrasonic/crossing controller rules.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 2C: SAFECROSS DIGITAL TWIN
+       ==================================================================== -->
+  <section class="page" id="page-digital-twin">
+    <div class="page-header">
+      <div>
+        <h2>SafeCross Digital Twin — 3D / 2D Interactive School Zone</h2>
+        <p>Real-time synchronized virtual twin connected directly to SafeCrossEngine traffic signals, pedestrian crossing, and ultrasonic sensors.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="badge badge-cyan" id="twinViewModeBadge">3D VIEW</span>
+        <button class="btn btn-sm" onclick="SafeCrossTwin.setViewMode('3D')">3D View</button>
+        <button class="btn btn-sm" onclick="SafeCrossTwin.setViewMode('2D')">2D Top-Down</button>
+        <button class="btn btn-sm btn-primary" onclick="SafeCrossTwin.toggleFullscreen()">Fullscreen Judge View</button>
+      </div>
+    </div>
+
+    <!-- Left Controls | Center 3D/2D Viewport | Right Live Telemetry -->
+    <div class="grid-twin-main" style="margin-bottom:16px">
+      <!-- LEFT: Scene, Simulation & Environment Controls -->
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="card-head" style="margin-bottom:0"><div class="card-title">Scene &amp; Vehicle Controls</div></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button class="btn btn-sm btn-primary" onclick="SafeCrossTwin.addVehicle('car', 1)">+ Car (L1)</button>
+          <button class="btn btn-sm btn-amber" onclick="SafeCrossTwin.addVehicle('bus', 1)">+ Bus (L1)</button>
+          <button class="btn btn-sm btn-cyan" onclick="SafeCrossTwin.addVehicle('motorcycle', 2)">+ Moto (L2)</button>
+          <button class="btn btn-sm btn-green" onclick="SafeCrossTwin.addVehicle('bicycle', 2)">+ Cycle (L2)</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button class="btn btn-sm" onclick="SafeCrossTwin.startMovement()">Start Move</button>
+          <button class="btn btn-sm" onclick="SafeCrossTwin.pauseMovement()">Pause Move</button>
+          <button class="btn btn-sm" onclick="SafeCrossTwin.removeLastVehicle()">Remove Last</button>
+          <button class="btn btn-sm btn-danger" onclick="SafeCrossTwin.resetScene()">Reset Scene</button>
+        </div>
+
+        <button class="btn btn-primary" onclick="SafeCrossEngine.requestCrossing()">Trigger Pedestrian Crossing</button>
+
+        <div>
+          <label style="font-size:0.75rem;color:var(--text-secondary)">Simulation Speed</label>
+          <input type="range" min="0.5" max="2.5" step="0.25" value="1" oninput="SafeCrossTwin.setSpeedMultiplier(this.value)">
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem">
+            <span style="color:var(--text-secondary)">School-Zone Boundary</span>
+            <strong class="mono" id="twinZoneLenVal">200 cm</strong>
+          </div>
+          <input type="range" min="100" max="320" step="20" value="200" oninput="SafeCrossTwin.setZoneLength(this.value)">
+        </div>
+
+        <div style="border-top:1px solid var(--border-subtle);padding-top:10px">
+          <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px">Camera &amp; Layer Toggles</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+            <button class="btn btn-sm" onclick="SafeCrossTwin.rotateCamera(-0.2)">Rotate ⟲</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.rotateCamera(0.2)">Rotate ⟳</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.zoomCamera(0.15)">Zoom +</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.zoomCamera(-0.15)">Zoom −</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.resetCamera()">Reset Cam</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm" onclick="SafeCrossTwin.toggleLayer('showSensors')">Sensors</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.toggleLayer('showPaths')">Paths</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.toggleLayer('showDangerZones')">Danger Zones</button>
+            <button class="btn btn-sm" onclick="SafeCrossTwin.toggleLayer('showLabels')">Labels</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER: Interactive 3D / 2D Digital Twin Canvas -->
+      <div class="card" style="padding:12px">
+        <div class="twin-viewport">
+          <canvas id="digitalTwinCanvas"></canvas>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted);margin-top:8px;flex-wrap:wrap">
+          <span>Drag canvas to orbit 3D camera · Scroll to zoom</span>
+          <span class="mono">Synchronized with SafeCrossEngine State</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Synchronized Telemetry, Vehicles & Risk Assessment -->
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="card-head" style="margin-bottom:0"><div class="card-title">Synchronized Twin Status</div></div>
+        <div class="telemetry-list" style="gap:7px">
+          <div class="telemetry-row" style="padding:7px 10px"><label>Traffic Signal</label><span class="badge badge-green" id="twinSignalText">GREEN</span></div>
+          <div class="telemetry-row" style="padding:7px 10px"><label>Sensor 01 (West)</label><strong class="mono" id="twinS1Text">380 cm</strong></div>
+          <div class="telemetry-row" style="padding:7px 10px"><label>Sensor 02 (East)</label><strong class="mono" id="twinS2Text">390 cm</strong></div>
+          <div class="telemetry-row" style="padding:7px 10px"><label>Pedestrian Status</label><strong id="twinPedText">Waiting on Sidewalk</strong></div>
+          <div class="telemetry-row" style="padding:7px 10px"><label>Vehicles in Scene</label><strong class="mono" id="twinVehCount">0 active</strong></div>
+        </div>
+
+        <div class="risk-card-box" id="twinRiskBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <strong style="font-size:0.76rem">RISK ASSESSMENT</strong>
+            <span class="badge badge-green" id="twinRiskBadge">SAFE</span>
+          </div>
+          <div id="twinRiskTrigger" style="font-size:0.78rem;color:var(--text-primary)">No active danger conditions</div>
+          <div id="twinRiskSource" style="font-size:0.72rem;color:var(--text-muted);margin-top:2px">Source: Rule Engine</div>
+        </div>
+
+        <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase">Active Vehicles</div>
+        <div class="telemetry-list" id="twinVehList" style="max-height:130px;overflow-y:auto;gap:5px"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: Scenario Selector & Simulation Timeline -->
+    <div class="grid grid-command-sub">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Digital Twin Scenario Selector</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-green" onclick="SafeCrossTwin.runScenario('safe')">Safe School-Zone Flow</button>
+          <button class="btn btn-amber" onclick="SafeCrossTwin.runScenario('approaching')">Approaching School Bus</button>
+          <button class="btn btn-danger" onclick="SafeCrossTwin.runScenario('danger')">Critical Danger Breach</button>
+          <button class="btn btn-cyan" onclick="SafeCrossTwin.runScenario('rush')">School Dismissal Rush</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Digital Twin Timeline &amp; Event History</div></div>
+        <div class="telemetry-list" id="twinTimelineList" style="max-height:150px;overflow-y:auto;gap:5px"></div>
       </div>
     </div>
   </section>
@@ -851,6 +1134,8 @@
   </div>
 
   <script src="engine.js"></script>
+  <script src="ai_vision.js"></script>
+  <script src="digital_twin.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>

@@ -554,9 +554,12 @@
     if (presHud) {
       presHud.classList.toggle('active', state.presentationMode);
       if (state.presentationMode) {
-        $('presStepTitle').textContent = 'Step ' + state.presentationStep + ' of 13 — Judge Presentation Mode';
+        $('presStepTitle').textContent = 'SMART SCHOOL-ZONE AI SAFETY DEMONSTRATION · Step ' + state.presentationStep + ' of 16';
         $('presStepCaption').textContent = state.presentationCaption;
-        $('presProgressFill').style.width = Math.round((state.presentationStep / 13) * 100) + '%';
+        $('presProgressFill').style.width = Math.round((state.presentationStep / 16) * 100) + '%';
+        if ($('btnPresPause')) {
+          $('btnPresPause').textContent = state.presentationPaused ? 'Resume Demo' : 'Pause Demo';
+        }
       }
     }
 
@@ -676,6 +679,137 @@
     // 13. Analytics Page (render charts when active)
     if (state.currentPage === 'analytics') {
       renderAnalytics(state);
+    }
+
+    // 14. AI Vision Center, Rule-Based Risk Analysis & Digital Twin Telemetry
+    renderVisionCenter(state);
+    renderRiskPanels(state);
+    renderDigitalTwinPanels(state);
+  }
+
+  function renderRiskPanels(state) {
+    const r = state.risk;
+    const badgeCls = r.category === 'CRITICAL' ? 'badge-red' : r.category === 'WARNING' ? 'badge-amber' : 'badge-green';
+
+    ['cmd', 'vis', 'twin'].forEach(p => {
+      const box = $(p + 'RiskBox');
+      const badge = $(p + 'RiskBadge');
+      const trig = $(p + 'RiskTrigger');
+      const src = $(p + 'RiskSource');
+      const sens = $(p + 'RiskSensor');
+      const exp = $(p + 'RiskExplain');
+      const prov = $(p + 'RiskProvenance');
+      const ts = $(p + 'RiskTime');
+
+      if (box) box.className = 'risk-card-box risk-' + r.category;
+      if (badge) { badge.textContent = r.category; badge.className = 'badge ' + badgeCls; }
+      if (trig) trig.textContent = r.trigger;
+      if (src) src.textContent = r.source;
+      if (sens) sens.textContent = r.sensorReading;
+      if (exp) exp.textContent = r.explanation;
+      if (prov) prov.textContent = r.provenance;
+      if (ts) ts.textContent = r.timestamp;
+    });
+  }
+
+  function renderVisionCenter(state) {
+    const v = state.vision;
+    if ($('visEngineBadge')) {
+      $('visEngineBadge').textContent = v.modelAvailable
+        ? 'YOLO READY (' + v.modelName + ')'
+        : (v.backendOnline ? 'OPENCV READY · NO MODEL' : 'LOCAL SIMULATION');
+      $('visEngineBadge').className = 'badge ' + (v.modelAvailable ? 'badge-green' : 'badge-amber');
+    }
+    if ($('visCameraStatus')) $('visCameraStatus').textContent = v.cameraStatus;
+    if ($('visModeBadge')) {
+      const isLiveAi = v.mode === 'LIVE_CAMERA' && v.cameraActive && v.modelAvailable;
+      $('visModeBadge').textContent = isLiveAi ? 'LIVE AI CAMERA' : v.cameraActive ? 'LIVE PREVIEW (NO MODEL)' : 'SIMULATION MODE';
+      $('visModeBadge').className = 'badge ' + (isLiveAi ? 'badge-green' : 'badge-cyan');
+    }
+    if ($('visProcStatus')) $('visProcStatus').textContent = v.processingStatus + (v.processingMs ? ' (' + v.processingMs + ' ms)' : '');
+    if ($('visModelNote')) $('visModelNote').textContent = v.modelAvailable ? 'Active Model: ' + v.modelName : v.modelError;
+
+    // Detection counts
+    if ($('visCountVehicles')) $('visCountVehicles').textContent = v.counts.totalVehicles;
+    if ($('visCountCars')) $('visCountCars').textContent = v.counts.car;
+    if ($('visCountMoto')) $('visCountMoto').textContent = v.counts.motorcycle;
+    if ($('visCountBus')) $('visCountBus').textContent = v.counts.bus;
+    if ($('visCountPed')) $('visCountPed').textContent = v.counts.person;
+    if ($('visCountCurrent')) $('visCountCurrent').textContent = v.counts.currentObjects;
+
+    // Zone occupancy
+    if ($('visZoneVehicle')) {
+      $('visZoneVehicle').textContent = v.zoneOccupancy.vehiclePresent ? 'PRESENT IN ZONE' : 'Clear';
+      $('visZoneVehicle').className = 'badge ' + (v.zoneOccupancy.vehiclePresent ? 'badge-amber' : 'badge-muted');
+    }
+    if ($('visZonePed')) {
+      $('visZonePed').textContent = v.zoneOccupancy.pedestrianPresent ? 'PRESENT IN ZONE' : 'Clear';
+      $('visZonePed').className = 'badge ' + (v.zoneOccupancy.pedestrianPresent ? 'badge-cyan' : 'badge-muted');
+    }
+    if ($('visZoneCount')) $('visZoneCount').textContent = v.zoneOccupancy.occupiedCount + ' object(s)';
+
+    // Recent detection events table
+    const tbody = $('visEventsBody');
+    if (tbody) {
+      tbody.innerHTML = v.detections.length
+        ? v.detections.map(d => `
+            <tr>
+              <td class="mono">${escapeHtml(d.timestamp)}</td>
+              <td><strong>${escapeHtml(d.class.toUpperCase())}</strong></td>
+              <td class="mono">${Math.round(d.confidence * 100)}%</td>
+              <td><span class="badge ${d.inZone ? 'badge-amber' : 'badge-muted'}">${d.inZone ? 'Inside Zone' : 'Outside'}</span></td>
+              <td><span class="badge ${d.source === 'LIVE_AI' ? 'badge-green' : 'badge-cyan'}">${d.source === 'LIVE_AI' ? 'LIVE AI' : 'SIMULATED DEMO'}</span></td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px">No detections active. Start Live Camera or AI Vision Simulation Mode.</td></tr>';
+    }
+
+    const histEl = $('visHistoryList');
+    if (histEl) {
+      histEl.innerHTML = v.history.length
+        ? v.history.slice(0, 10).map(h => `
+            <div class="telemetry-row" style="padding:6px 10px">
+              <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">${escapeHtml(h.time)} · ${escapeHtml(h.source)}</span>
+              <strong style="font-size:0.76rem">${escapeHtml(h.summary)} (${escapeHtml(h.confidence)})</strong>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:0.78rem">No detection history yet.</div>';
+    }
+  }
+
+  function renderDigitalTwinPanels(state) {
+    const dt = state.digitalTwin;
+    if ($('twinViewModeBadge')) $('twinViewModeBadge').textContent = dt.viewMode + ' VIEW';
+    if ($('twinSignalText')) {
+      $('twinSignalText').textContent = state.flashingRed ? 'FLASHING RED (DANGER)' : state.trafficLight.toUpperCase();
+      $('twinSignalText').className = 'badge ' + (state.trafficLight === 'red' ? 'badge-red' : state.trafficLight === 'yellow' ? 'badge-amber' : 'badge-green');
+    }
+    if ($('twinS1Text')) $('twinS1Text').textContent = state.sensor1Online ? state.sensor1 + ' cm' : 'OFFLINE';
+    if ($('twinS2Text')) $('twinS2Text').textContent = state.sensor2Online ? state.sensor2 + ' cm' : 'OFFLINE';
+    if ($('twinPedText')) $('twinPedText').textContent = state.crossingActive ? `Crossing (${state.countdown}s)` : 'Waiting on Sidewalk';
+    if ($('twinVehCount')) $('twinVehCount').textContent = dt.vehicles.length + ' active';
+    if ($('twinZoneLenVal')) $('twinZoneLenVal').textContent = dt.zoneLengthCm + ' cm';
+
+    if ($('twinVehList')) {
+      $('twinVehList').innerHTML = dt.vehicles.length
+        ? dt.vehicles.map(v => `
+            <div class="telemetry-row" style="padding:6px 10px">
+              <span><strong>${escapeHtml(v.id)}</strong> (${escapeHtml(v.type)})</span>
+              <span class="mono" style="font-size:0.75rem">L${v.lane} · ${v.distCm} cm · ${escapeHtml(v.status)}</span>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:0.76rem">No vehicles added yet. Click Add Vehicle or choose a scenario.</div>';
+    }
+
+    if ($('twinTimelineList')) {
+      $('twinTimelineList').innerHTML = dt.timeline.length
+        ? dt.timeline.slice(0, 12).map(t => `
+            <div class="telemetry-row" style="padding:6px 10px">
+              <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">${escapeHtml(t.time)}</span>
+              <span style="font-size:0.76rem">${escapeHtml(t.text)}</span>
+            </div>
+          `).join('')
+        : '<div style="color:var(--text-muted);font-size:0.76rem">Timeline events appear here during Digital Twin simulation.</div>';
     }
   }
 
@@ -855,7 +989,7 @@
   // 4. NAVIGATION, DRAWERS & SETTINGS BINDINGS
   // ========================================================================
   function showPage(pageName, btnEl) {
-    const valid = ['command', 'monitoring', 'simulation', 'analytics', 'incidents', 'hardware', 'settings'];
+    const valid = ['command', 'monitoring', 'vision', 'digital-twin', 'simulation', 'analytics', 'incidents', 'hardware', 'settings'];
     const target = valid.includes(pageName) ? pageName : 'command';
     engine.state.currentPage = target;
 
@@ -869,6 +1003,9 @@
 
     if (target === 'analytics') {
       requestAnimationFrame(() => renderAnalytics(engine.state));
+    }
+    if (target === 'vision' && global.SafeCrossVision) {
+      requestAnimationFrame(() => global.SafeCrossVision.drawVisionCanvas());
     }
     if (target === 'settings') {
       syncSettingsForm();

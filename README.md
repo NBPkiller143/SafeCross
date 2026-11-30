@@ -1,39 +1,52 @@
-# SAFECROSS 2.0 — Intelligent School-Zone Road Safety Command Center
+# SAFECROSS 3.0 — AI Vision + Digital Twin Intelligence
 
-**Making school crossings safer through intelligent monitoring, pedestrian protection, and vehicle-aware warning systems.**
+**See. Predict. Protect.**  
+Making every school-zone crossing safer through intelligent monitoring, pedestrian protection, AI vision detection, and real-time Digital Twin synchronization.
 
 ---
 
-## Quick Launch
+## Launch Instructions
 
-### Option 1: Direct Browser Open (Zero Dependencies)
-Double-click `index.html` inside the `SAFECROSS` folder, or run:
-```powershell
-start index.html
-```
-
-### Option 2: Local HTTP Server (Recommended for Browser Notifications)
+### Option 1: Full SafeCross 3.0 Stack (Flask + OpenCV/YOLO API + Frontend)
 ```powershell
 cd c:\Users\namee\OneDrive\Desktop\SAFECROSS
-python -m http.server 8080
+python server.py
 ```
-Then open `http://localhost:8080/index.html`.
+Then open: `http://localhost:8090`
+
+### Option 2: Frontend-Only Offline Mode
+Double-click `index.html` (or run `start index.html`).  
+All Command Center, Digital Twin, Simulation, Analytics, Incident Reports, Hardware, Settings, and AI Vision Simulation Mode features run locally in the browser without a server. (Live webcam YOLO inference requires `server.py`.)
+
+---
+
+## AI Model Requirements & Camera Setup
+
+- **Backend dependencies** (`requirements.txt`): `flask`, `opencv-python`, `ultralytics`, `numpy`.
+- **YOLO Model Setup**: Place a compatible Ultralytics YOLO weights file (e.g., `yolo11n.pt` or `yolov8n.pt`) inside `./models/` (see `models/README.md`).
+- **Camera Setup**:
+  1. Open `http://localhost:8090` in Chrome or Edge (`localhost` allows `getUserMedia` camera access).
+  2. Navigate to **AI Vision Center**.
+  3. Select your camera from the dropdown and click **Start Camera**, then allow browser camera permission.
+  4. If no `.pt` model file is installed, SafeCross 3.0 honestly displays `No local YOLO model found` and provides an explicitly labeled **AI Vision Simulation Mode** (`Start Vision Sim`).
+- **Privacy Safeguards**: Camera processing is local only, footage is not stored by default, and no facial recognition or personal identity tracking is implemented.
+
+---
+
+## Digital Twin Controls
+
+Navigate to **Digital Twin**:
+- **Camera**: Drag the canvas to orbit 3D view, scroll wheel (or `Zoom +`/`Zoom -`) to zoom, `Rotate ⟲/⟳`, `Reset Cam`, or switch between **3D View** and **2D Top-Down**.
+- **Layers**: Toggle `Sensors`, `Paths`, `Danger Zones`, and `Labels`.
+- **Vehicles & Crossing**: Add `Car`, `Bus`, `Motorcycle`, or `Bicycle`; `Start Move` / `Pause Move`; `Remove Last`; `Reset Scene`; `Trigger Pedestrian Crossing`; adjust `Simulation Speed` and `School-Zone Boundary`.
+- **Fullscreen Judge View**: Click **Fullscreen Judge View** or run **Presentation Mode** in the top header for the 16-step *Smart School-Zone AI Safety Demonstration*.
 
 ---
 
 ## Architecture
 
-- `index.html` — Semantic Command Center shell, navigation, telemetry status bar, drawers, and print report layout.
-- `styles.css` — Deep midnight navy design system, glassmorphism surfaces, responsive layout grids, and `@media print` styling.
-- `engine.js` — Separated business logic: `SafeCrossStorage` (`localStorage` persistence), `SafeCrossHardware` (simulation/ESP32 bridge layer), `SafeCrossEngine` (traffic control state machine, sensor evaluation, alerts, incidents, CSV export, and isolated Presentation Mode).
-- `ui.js` — View rendering, top-down interactive SVG road visualization, smooth numeric counter transitions, and zero-dependency HiDPI Canvas analytics charts.
-
----
-
-## Key Capabilities
-
-- **Command Center**: 6 live KPI cards, top-down school-zone road visualization, traffic signal controller (`GREEN`, `YELLOW`, `RED`, `FLASHING RED`), dual ultrasonic sensors, and Intelligent Alert Centre.
-- **Live Monitoring & Road Simulation Studio**: Configurable crossing duration, adjustable danger threshold (`100 cm` default), vehicle distance/speed/lane controls, and one-click scenarios (`Safe`, `Approaching`, `Danger`).
-- **Analytics & Incident Management**: Real-data Canvas charts (with explicit opt-in `DEMO` preview toggle when data is empty), `Today` / `7 Days` / `30 Days` filters, CSV export, Printable PDF report, and Incident Audit table with Acknowledge/Resolve workflows.
-- **Hardware Management**: Complete ESP32 GPIO pinout (`4, 25, 26, 27, 23, 5/18, 19/21`), 5V-to-3.3V ECHO voltage divider safety warning, and truthful `SIMULATION MODE` vs `HARDWARE MODE` diagnostics.
-- **Judge Presentation Mode**: Guided 13-step demonstration sequence with Restart/Exit controls that snapshots and restores genuine historical data afterward.
+- `server.py` — Flask server + `/api/health`, `/api/vision/status`, `/api/vision/reload-model`, `/api/vision/detect` (OpenCV + Ultralytics YOLO).
+- `engine.js` — Single Source of Truth (`SafeCrossEngine`, `SafeCrossStorage`, `SafeCrossHardware`), rule-based risk fusion (`evaluateRisk`), and isolated 16-step Judge Presentation Mode.
+- `ai_vision.js` — `SafeCrossVision` (`getUserMedia` camera feed, bounding box overlay, virtual school-zone ROI, and Simulation Mode).
+- `digital_twin.js` — `SafeCrossTwin` (3D/2D interactive Digital Twin synchronized with `SafeCrossEngine`).
+- `ui.js`, `styles.css`, `index.html` — SafeCross 3.0 Command Center UI across all 9 views.
