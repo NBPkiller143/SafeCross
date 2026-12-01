@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local AI Model Weights (large binary weights — place locally per models/README.md)
+*.pt
+*.onnx
+
+# Node / Package Managers
+node_modules/
+
+# OS & Editor / IDE Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs, Temp & Local Recordings
+*.log
+*.tmp
+*.bak
+recordings/
+temp/

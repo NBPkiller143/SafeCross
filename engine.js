@@ -11,8 +11,8 @@
   };
 
   const DEFAULT_SETTINGS = {
-    schoolName: 'Surakshit Bharat Model School',
-    systemName: 'SafeCross 3.0',
+    schoolName: 'PM SHRI Kendriya Vidyalaya ASC Centre(S), Bengaluru',
+    systemName: 'SafeCross',
     dangerThreshold: 100,
     crossingDuration: 10,
     browserNotifications: false,
@@ -199,7 +199,7 @@
   const persisted = SafeCrossStorage.loadHistory();
 
   const state = {
-    currentPage: 'command',
+    currentPage: 'showcase',
     simRunning: true,
     crossingActive: false,
     crossingTimerId: null,

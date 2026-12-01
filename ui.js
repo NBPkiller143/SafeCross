@@ -579,10 +579,19 @@
 
     // 5. Road Visualization (Render into visible/mounted road containers)
     const roadMarkup = buildRoadSVG(state);
-    ['roadContainerCommand', 'roadContainerMonitor', 'roadContainerSim'].forEach(id => {
+    ['roadContainerShowcase', 'roadContainerWorkflow', 'roadContainerCommand', 'roadContainerMonitor', 'roadContainerSim'].forEach(id => {
       const el = $(id);
       if (el) el.innerHTML = roadMarkup;
     });
+    if ($('showcaseVisionSummary')) {
+      const v = state.vision;
+      $('showcaseVisionSummary').textContent = v.detections.length
+        ? `${v.counts.totalVehicles} vehicle(s) · ${v.counts.person} pedestrian(s)`
+        : (v.modelAvailable ? 'YOLO Ready' : 'Simulation Demo Ready');
+    }
+    if ($('showcaseTwinSummary')) {
+      $('showcaseTwinSummary').textContent = `${state.digitalTwin.viewMode} · ${state.trafficLight.toUpperCase()} · S1 ${state.sensor1}cm`;
+    }
 
     // Live Road Telemetry Sidebar
     const tCondition = $('roadTelemetryCondition');
@@ -989,8 +998,8 @@
   // 4. NAVIGATION, DRAWERS & SETTINGS BINDINGS
   // ========================================================================
   function showPage(pageName, btnEl) {
-    const valid = ['command', 'monitoring', 'vision', 'digital-twin', 'simulation', 'analytics', 'incidents', 'hardware', 'settings'];
-    const target = valid.includes(pageName) ? pageName : 'command';
+    const valid = ['showcase', 'architecture', 'impact-cost', 'qa', 'export-centre', 'command', 'monitoring', 'vision', 'digital-twin', 'simulation', 'analytics', 'incidents', 'hardware', 'settings'];
+    const target = valid.includes(pageName) ? pageName : 'showcase';
     engine.state.currentPage = target;
 
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1006,6 +1015,9 @@
     }
     if (target === 'vision' && global.SafeCrossVision) {
       requestAnimationFrame(() => global.SafeCrossVision.drawVisionCanvas());
+    }
+    if (target === 'export-centre' && global.SafeCrossExport) {
+      global.SafeCrossExport.preview(global.SafeCrossExport.getCurrentKey());
     }
     if (target === 'settings') {
       syncSettingsForm();

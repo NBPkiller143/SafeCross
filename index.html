@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SafeCross 3.0 — AI Vision + Digital Twin Road Safety Command Center</title>
+  <title>SafeCross — Final Innovation Edition | Sewa First Innovation Challenge</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <!-- PRINT HEADER (ONLY VISIBLE WHEN PRINTING REPORT) -->
   <div class="print-only-header">
-    <h1>SafeCross 3.0 — School-Zone Road Safety Report</h1>
-    <p>AI Vision &amp; Digital Twin Intelligence · See. Predict. Protect.</p>
+    <h1>SafeCross — Smart School-Zone Road Safety System</h1>
+    <p>Intelligent Technology. Safer Crossings. Better Communities. · PM SHRI Kendriya Vidyalaya ASC Centre(S), Bengaluru</p>
   </div>
 
   <!-- TOP TELEMETRY STATUS BAR -->
@@ -38,7 +38,7 @@
 
   <!-- TOP NAVIGATION HEADER -->
   <header class="top-header">
-    <div class="brand" onclick="showPage('command')">
+    <div class="brand" onclick="showPage('showcase')">
       <div class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M12 2L4 6v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V6l-8-4z"/>
@@ -46,64 +46,573 @@
         </svg>
       </div>
       <div class="brand-text">
-        <h1><span id="brandTitleText">SafeCross 3.0</span> <span class="brand-ver">AI + TWIN</span></h1>
-        <p id="brandSchoolText">Surakshit Bharat Model School · See. Predict. Protect.</p>
+        <h1><span id="brandTitleText">SafeCross</span> <span class="brand-ver">INNOVATION EDITION</span></h1>
+        <p id="brandSchoolText">PM SHRI Kendriya Vidyalaya ASC Centre(S), Bengaluru · Intelligent Technology. Safer Crossings.</p>
       </div>
     </div>
 
-    <nav class="main-nav" aria-label="Primary Navigation">
-      <button class="nav-tab active" data-page="command" onclick="showPage('command', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        Command Center
-      </button>
-      <button class="nav-tab" data-page="monitoring" onclick="showPage('monitoring', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-        Live Monitoring
-      </button>
-      <button class="nav-tab" data-page="vision" onclick="showPage('vision', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        AI Vision Center
-      </button>
-      <button class="nav-tab" data-page="digital-twin" onclick="showPage('digital-twin', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        Digital Twin
-      </button>
-      <button class="nav-tab" data-page="simulation" onclick="showPage('simulation', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        Road Simulation
-      </button>
-      <button class="nav-tab" data-page="analytics" onclick="showPage('analytics', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        Analytics
-      </button>
-      <button class="nav-tab" data-page="incidents" onclick="showPage('incidents', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        Incident Reports
-      </button>
-      <button class="nav-tab" data-page="hardware" onclick="showPage('hardware', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-        Hardware
-      </button>
-      <button class="nav-tab" data-page="settings" onclick="showPage('settings', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Settings
-      </button>
+    <nav class="main-nav" aria-label="Competition Showcase Navigation">
+      <button class="nav-tab active" data-page="showcase" onclick="showPage('showcase', this)">Showcase</button>
+      <button class="nav-tab" data-page="architecture" onclick="showPage('architecture', this)">Architecture &amp; Wiring</button>
+      <button class="nav-tab" data-page="impact-cost" onclick="showPage('impact-cost', this)">Impact &amp; Cost</button>
+      <button class="nav-tab" data-page="qa" onclick="showPage('qa', this)">Judge Q&amp;A</button>
+      <button class="nav-tab" data-page="export-centre" onclick="showPage('export-centre', this)">Export Centre</button>
     </nav>
 
     <div class="header-actions">
-      <button class="btn-present" id="btnPresentationMode" onclick="SafeCrossEngine.startPresentationMode()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        Presentation Mode
+      <button class="btn-present" onclick="SafeCrossDeck.open()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Judge Presentation (13 Slides)
+      </button>
+      <a class="btn btn-sm" href="presentation.html" style="text-decoration:none" title="Open Animated Visual Presentation with Screenshots">Visual Deck</a>
+      <button class="btn btn-sm btn-cyan" id="btnPresentationMode" onclick="SafeCrossEngine.startPresentationMode()">
+        Live AI Demo
       </button>
       <button class="profile-btn" onclick="SafeCrossUI.openDrawer('profileDrawer')" title="Operator Profile & Project Brief">
         <span class="profile-avatar">SC</span>
         <span class="profile-meta">
-          <span>Safety Officer</span>
-          <small>Project Brief</small>
+          <span>KV ASC Team</span>
+          <small>Surakshit Bharat</small>
         </span>
       </button>
     </div>
   </header>
+
+  <!-- SECONDARY NAVIGATION: LIVE SAFECROSS 3.0 SYSTEM MODULES -->
+  <div class="subnav-bar" role="navigation" aria-label="Live System Navigation">
+    <div class="subnav-group">
+      <span class="subnav-label">Live System:</span>
+      <button class="nav-tab" data-page="command" onclick="showPage('command', this)">Command Center</button>
+      <button class="nav-tab" data-page="monitoring" onclick="showPage('monitoring', this)">Live Monitoring</button>
+      <button class="nav-tab" data-page="vision" onclick="showPage('vision', this)">AI Vision Center</button>
+      <button class="nav-tab" data-page="digital-twin" onclick="showPage('digital-twin', this)">Digital Twin</button>
+      <button class="nav-tab" data-page="simulation" onclick="showPage('simulation', this)">Road Simulation</button>
+      <button class="nav-tab" data-page="analytics" onclick="showPage('analytics', this)">Analytics</button>
+      <button class="nav-tab" data-page="incidents" onclick="showPage('incidents', this)">Incident Reports</button>
+      <button class="nav-tab" data-page="hardware" onclick="showPage('hardware', this)">Hardware</button>
+      <button class="nav-tab" data-page="settings" onclick="showPage('settings', this)">Settings</button>
+    </div>
+    <span class="mono" style="font-size:0.71rem;color:var(--text-muted);white-space:nowrap">Theme 5: Surakshit Bharat · Track A</span>
+  </div>
+
+  <!-- ====================================================================
+       PAGE 0: INNOVATION SHOWCASE LANDING (MODULES 1, 2, 5, 8)
+       ==================================================================== -->
+  <section class="page active" id="page-showcase">
+    <!-- MODULE 1: HERO SECTION -->
+    <div class="hero-card">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-comp-badge">
+            <span>Sewa First Innovation Challenge – Sewa Sankalp Abhiyan</span>
+            <span>·</span>
+            <span>Theme 5: Surakshit Bharat</span>
+            <span>·</span>
+            <span>Track A: Product or Technology Solution</span>
+          </div>
+          <h2 class="hero-title">SAFECROSS</h2>
+          <div class="hero-sub">Smart School-Zone Road Safety System</div>
+          <p class="hero-quote">"Protecting every crossing through intelligent, affordable and responsive technology."</p>
+          <div class="hero-meta-strip">
+            <span class="badge badge-cyan">PM SHRI Kendriya Vidyalaya ASC Centre(S), Bengaluru</span>
+            <span class="badge badge-muted">ESP32 Concept (≈ ₹1,500–2,500)</span>
+            <span class="badge badge-green">AI Vision + Digital Twin</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="showPage('command')">Live Demonstration</button>
+            <button class="btn btn-cyan" onclick="SafeCrossDeck.open()">Launch 13-Slide Judge Presentation</button>
+            <button class="btn" onclick="document.getElementById('showcaseExploreAnchor').scrollIntoView({behavior:'smooth'})">Explore Innovation</button>
+          </div>
+        </div>
+
+        <div class="hero-preview-stack">
+          <div class="road-canvas-wrap" id="roadContainerShowcase"></div>
+          <div class="preview-mini-grid">
+            <div class="card" style="padding:12px;cursor:pointer" onclick="showPage('vision')">
+              <div style="font-size:0.7rem;color:var(--cyan);font-weight:700;text-transform:uppercase">AI Vision Preview</div>
+              <strong id="showcaseVisionSummary" style="font-size:0.86rem;display:block;margin-top:4px">Simulation Demo Ready</strong>
+              <small style="color:var(--text-muted)">Click to open AI Vision Center →</small>
+            </div>
+            <div class="card" style="padding:12px;cursor:pointer" onclick="showPage('digital-twin')">
+              <div style="font-size:0.7rem;color:var(--cyan);font-weight:700;text-transform:uppercase">Digital Twin Preview</div>
+              <strong id="showcaseTwinSummary" style="font-size:0.86rem;display:block;margin-top:4px">3D · GREEN · S1 380cm</strong>
+              <small style="color:var(--text-muted)">Click to open 3D Digital Twin →</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 2: PROBLEM & SOLUTION BEFORE/AFTER -->
+    <div class="card" id="showcaseExploreAnchor" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="card-title">Problem &amp; Solution — Interactive Before / After Comparison</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm active-toggle" data-prob-view="both" onclick="SafeCrossInnovation.setProblemView('both')">Side-by-Side</button>
+          <button class="btn btn-sm" data-prob-view="before" onclick="SafeCrossInnovation.setProblemView('before')">Before (Problem)</button>
+          <button class="btn btn-sm" data-prob-view="after" onclick="SafeCrossInnovation.setProblemView('after')">After (SafeCross)</button>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="risk-card-box risk-WARNING" id="probBeforeCol">
+          <span class="badge badge-amber" style="margin-bottom:8px">BEFORE · UNCONTROLLED SCHOOL CROSSING</span>
+          <p style="font-size:0.84rem;color:var(--text-primary);margin-bottom:8px">Students crossing roads near schools face risk because vehicles may fail to slow down or stop.</p>
+          <ul class="slide-list" style="font-size:0.82rem">
+            <li>Lack of controlled pedestrian crossings near school gates.</li>
+            <li>Delayed vehicle stopping in busy morning/dismissal hours.</li>
+            <li>Mixed traffic conditions (cars, two-wheelers, buses, cycles).</li>
+            <li>High vulnerability for younger children.</li>
+            <li>Lack of affordable responsive safety infrastructure.</li>
+          </ul>
+        </div>
+        <div class="risk-card-box" id="probAfterCol">
+          <span class="badge badge-green" style="margin-bottom:8px">AFTER · SAFECROSS ESP32 + SENSOR PROTECTION</span>
+          <p style="font-size:0.84rem;color:var(--text-primary);margin-bottom:8px">An affordable ESP32-based system combining pedestrian activation, traffic LEDs, ultrasonic sensors, and buzzer alerts.</p>
+          <ul class="slide-list" style="font-size:0.82rem">
+            <li>Pedestrian push-button triggers immediate RED vehicle signal &amp; warning sound.</li>
+            <li>Dual ultrasonic sensors monitor approaching vehicles during the crossing timer.</li>
+            <li>Vehicles entering danger distance (&le; 100 cm) trigger flashing RED + rapid buzzer alert.</li>
+            <li>Automatically returns to normal traffic flow after the crossing timer completes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 5: INTERACTIVE SYSTEM WORKFLOW (SYNCED WITH SAFECROSSENGINE) -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="card-title">Interactive System Workflow — 6-Step Synchronized Explanation</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label style="font-size:0.75rem;color:var(--text-secondary);display:inline-flex;align-items:center;gap:5px">
+            <input type="checkbox" checked onchange="SafeCrossInnovation.toggleWorkflowSync(this.checked)"> Sync Live Simulation
+          </label>
+          <button class="btn btn-sm btn-cyan" id="btnWfAuto" onclick="SafeCrossInnovation.toggleWorkflowAuto()">Auto Walkthrough</button>
+          <button class="btn btn-sm" onclick="showPage('command')">View Live Command Center</button>
+        </div>
+      </div>
+
+      <div class="wf-pills">
+        <button class="wf-pill active" data-step="1" onclick="SafeCrossInnovation.setWorkflowStep(1)">1. Normal Flow</button>
+        <button class="wf-pill" data-step="2" onclick="SafeCrossInnovation.setWorkflowStep(2)">2. Button Press</button>
+        <button class="wf-pill" data-step="3" onclick="SafeCrossInnovation.setWorkflowStep(3)">3. RED + Buzzer</button>
+        <button class="wf-pill" data-step="4" onclick="SafeCrossInnovation.setWorkflowStep(4)">4. Sensor Scan</button>
+        <button class="wf-pill" data-step="5" onclick="SafeCrossInnovation.setWorkflowStep(5)">5. Danger Alert</button>
+        <button class="wf-pill" data-step="6" onclick="SafeCrossInnovation.setWorkflowStep(6)">6. Safe Reset</button>
+      </div>
+
+      <div class="grid grid-command-main" style="align-items:center">
+        <div class="card" style="background:var(--bg-inset);padding:16px">
+          <span class="badge badge-cyan" id="wfStepBadge" style="margin-bottom:8px">STEP 1 OF 6</span>
+          <h3 id="wfStepTitle" style="font-size:1.1rem;margin-bottom:6px">Normal Traffic Operation</h3>
+          <p id="wfStepDesc" style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:14px"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm" onclick="SafeCrossInnovation.prevWorkflowStep()">← Previous</button>
+            <button class="btn btn-sm btn-primary" onclick="SafeCrossInnovation.nextWorkflowStep()">Next Step →</button>
+            <button class="btn btn-sm" onclick="SafeCrossInnovation.replayWorkflowStep()">Replay Step</button>
+          </div>
+        </div>
+        <div class="road-canvas-wrap" id="roadContainerWorkflow"></div>
+      </div>
+    </div>
+
+    <!-- MODULE 8: INNOVATION & FUTURE SCOPE -->
+    <div class="grid grid-3">
+      <div class="card">
+        <div class="card-head"><div class="card-title">Original Innovation</div><span class="badge badge-green">CORE CONCEPT</span></div>
+        <ul class="slide-list" style="font-size:0.83rem">
+          <li>Pedestrian-activated traffic control</li>
+          <li>Vehicle-aware danger detection</li>
+          <li>Combined visual and audio warnings</li>
+          <li>Low-cost modular design (≈ ₹1,500–2,500)</li>
+          <li>Upgradeable ESP32 architecture</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Advanced Software Extensions</div><span class="badge badge-cyan">IMPLEMENTED</span></div>
+        <ul class="slide-list" style="font-size:0.83rem">
+          <li>AI Vision Center monitoring</li>
+          <li>Interactive 3D / 2D Digital Twin simulation</li>
+          <li>Transparent rule-based Risk Analysis</li>
+          <li>Real-time Alert Centre &amp; Incident tracking</li>
+          <li>Analytics dashboard &amp; branded PDF exports</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">Future Possibilities</div><span class="badge badge-amber">PROPOSED EXTENSIONS</span></div>
+        <ul class="slide-list" style="font-size:0.83rem">
+          <li>Solar power for off-grid gates</li>
+          <li>Calibrated vehicle speed measurement</li>
+          <li>Live Wi-Fi monitoring dashboard</li>
+          <li>Weather-resistant radar or IR sensors</li>
+          <li>Multi-school monitoring network</li>
+        </ul>
+        <p style="font-size:0.72rem;color:var(--text-muted);margin-top:8px">Marked as proposed extensions, not completed hardware capabilities.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 0B: TECHNICAL ARCHITECTURE & HARDWARE CONNECTION EXPLORER (MODULES 3 & 4)
+       ==================================================================== -->
+  <section class="page" id="page-architecture">
+    <div class="page-header">
+      <div>
+        <h2>Technical Architecture &amp; ESP32 Connection Explorer</h2>
+        <p>Click any component or GPIO pin to inspect inputs, outputs, working logic, and hardware vs. software boundaries.</p>
+      </div>
+      <button class="btn btn-sm btn-cyan" onclick="showPage('hardware')">Open Live Hardware Diagnostics</button>
+    </div>
+
+    <!-- MODULE 3: 4-LAYER ARCHITECTURE EXPLORER -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><div class="card-title">Module 3 · Interactive 4-Layer Architecture Diagram</div></div>
+      <div class="arch-layers" style="margin-bottom:14px">
+        <div class="arch-col">
+          <div class="arch-col-title">1. Input Layer</div>
+          <button class="arch-node" data-arch="in-button" onclick="SafeCrossInnovation.selectArchNode('in-button')">Pedestrian Push-Button<small>GPIO 4 · Concept Hardware</small></button>
+          <button class="arch-node" data-arch="in-s1" onclick="SafeCrossInnovation.selectArchNode('in-s1')">Ultrasonic Sensor 1<small>GPIO 5 / 18 · West Lane</small></button>
+          <button class="arch-node" data-arch="in-s2" onclick="SafeCrossInnovation.selectArchNode('in-s2')">Ultrasonic Sensor 2<small>GPIO 19 / 21 · East Lane</small></button>
+        </div>
+        <div class="arch-col">
+          <div class="arch-col-title">2. Processing Layer</div>
+          <button class="arch-node selected" data-arch="proc-esp" onclick="SafeCrossInnovation.selectArchNode('proc-esp')">ESP32 Controller<small>VIN / GND 5V · Core MCU</small></button>
+          <button class="arch-node" data-arch="proc-signal" onclick="SafeCrossInnovation.selectArchNode('proc-signal')">Signal &amp; Crossing Timer<small>10s Configurable State</small></button>
+          <button class="arch-node" data-arch="proc-danger" onclick="SafeCrossInnovation.selectArchNode('proc-danger')">Distance &amp; Alert Logic<small>100 cm Danger Check</small></button>
+        </div>
+        <div class="arch-col">
+          <div class="arch-col-title">3. Output Layer</div>
+          <button class="arch-node" data-arch="out-leds" onclick="SafeCrossInnovation.selectArchNode('out-leds')">Red / Yellow / Green LEDs<small>GPIO 25 / 26 / 27</small></button>
+          <button class="arch-node" data-arch="out-buzzer" onclick="SafeCrossInnovation.selectArchNode('out-buzzer')">Buzzer &amp; Danger Alert<small>GPIO 23 + UI Alert</small></button>
+        </div>
+        <div class="arch-col">
+          <div class="arch-col-title">4. Advanced Software</div>
+          <button class="arch-node" data-arch="ext-ai" onclick="SafeCrossInnovation.selectArchNode('ext-ai')">AI Vision Center<small>OpenCV + YOLO / Sim Demo</small></button>
+          <button class="arch-node" data-arch="ext-twin" onclick="SafeCrossInnovation.selectArchNode('ext-twin')">3D / 2D Digital Twin<small>Synchronized Twin Engine</small></button>
+          <button class="arch-node" data-arch="ext-ops" onclick="SafeCrossInnovation.selectArchNode('ext-ops')">Analytics, Alerts &amp; Incidents<small>Telemetry &amp; Audit History</small></button>
+        </div>
+      </div>
+
+      <div class="risk-card-box" style="border-left-color:var(--cyan)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div>
+            <strong id="archTitle" style="font-size:1rem">ESP32 Microcontroller</strong>
+            <div id="archLayer" style="font-size:0.76rem;color:var(--cyan)">PROCESSING LAYER · Original Proposed Hardware</div>
+          </div>
+          <span class="badge badge-muted" id="archStatus">PROTOTYPE HARDWARE / SIMULATED IN WEB APP</span>
+        </div>
+        <div class="grid grid-2" style="gap:10px;font-size:0.82rem">
+          <div><strong style="color:var(--text-secondary)">Inputs:</strong> <span id="archInputs"></span></div>
+          <div><strong style="color:var(--text-secondary)">Outputs:</strong> <span id="archOutputs"></span></div>
+          <div><strong style="color:var(--text-secondary)">Connections:</strong> <span class="mono" id="archConn"></span></div>
+          <div><strong style="color:var(--text-secondary)">Working Explanation:</strong> <span id="archExplain"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 4: HARDWARE CONNECTION EXPLORER -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Module 4 · Interactive ESP32 Connection Explorer</div>
+        <span class="badge badge-amber">Proposed Connections from Concept Document</span>
+      </div>
+      <div class="grid grid-command-main" style="align-items:center">
+        <div class="road-canvas-wrap" style="padding:10px">
+          <svg viewBox="0 0 760 320" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive ESP32 Pinout Diagram">
+            <rect x="0" y="0" width="760" height="320" fill="#070b15"/>
+            <!-- Central ESP32 -->
+            <rect x="295" y="45" width="170" height="230" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="380" y="80" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="800">ESP32 DEVKIT</text>
+            <text x="380" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">3.3V Logic Controller</text>
+            <text x="380" y="254" text-anchor="middle" fill="#fbbf24" font-size="10">5V USB / Power Bank → VIN/GND</text>
+
+            <!-- Left Components (Inputs + Power) -->
+            <g class="pin-hotspot" data-pin="btn" onclick="SafeCrossInnovation.selectPin('btn')">
+              <line x1="210" y1="75" x2="295" y2="75" stroke="#22d3ee" stroke-width="2"/>
+              <rect x="24" y="52" width="186" height="44" rx="8" fill="#0f172a" stroke="#475569"/>
+              <text x="117" y="71" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Push-Button</text>
+              <text x="117" y="87" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="JetBrains Mono, monospace">GPIO 4</text>
+            </g>
+
+            <g class="pin-hotspot selected" data-pin="s1" onclick="SafeCrossInnovation.selectPin('s1')">
+              <line x1="210" y1="145" x2="295" y2="145" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="24" y="118" width="186" height="54" rx="8" fill="#0f172a" stroke="#f59e0b"/>
+              <text x="117" y="138" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Ultrasonic Sensor 1</text>
+              <text x="117" y="154" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono, monospace">TRIG 5 · ECHO 18 (Divider)</text>
+            </g>
+
+            <g class="pin-hotspot" data-pin="s2" onclick="SafeCrossInnovation.selectPin('s2')">
+              <line x1="210" y1="215" x2="295" y2="215" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="24" y="188" width="186" height="54" rx="8" fill="#0f172a" stroke="#f59e0b"/>
+              <text x="117" y="208" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Ultrasonic Sensor 2</text>
+              <text x="117" y="224" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono, monospace">TRIG 19 · ECHO 21 (Divider)</text>
+            </g>
+
+            <g class="pin-hotspot" data-pin="pwr" onclick="SafeCrossInnovation.selectPin('pwr')">
+              <line x1="210" y1="278" x2="295" y2="262" stroke="#10b981" stroke-width="2"/>
+              <rect x="24" y="256" width="186" height="44" rx="8" fill="#0f172a" stroke="#10b981"/>
+              <text x="117" y="275" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">5V USB / Power Bank</text>
+              <text x="117" y="291" text-anchor="middle" fill="#34d399" font-size="10" font-family="JetBrains Mono, monospace">VIN &amp; GND</text>
+            </g>
+
+            <!-- Right Components (Outputs) -->
+            <g class="pin-hotspot" data-pin="red" onclick="SafeCrossInnovation.selectPin('red')">
+              <line x1="465" y1="75" x2="550" y2="75" stroke="#ef4444" stroke-width="2"/>
+              <rect x="550" y="52" width="186" height="44" rx="8" fill="#0f172a" stroke="#ef4444"/>
+              <text x="643" y="71" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Red Traffic LED</text>
+              <text x="643" y="87" text-anchor="middle" fill="#f87171" font-size="10" font-family="JetBrains Mono, monospace">GPIO 25</text>
+            </g>
+
+            <g class="pin-hotspot" data-pin="yellow" onclick="SafeCrossInnovation.selectPin('yellow')">
+              <line x1="465" y1="135" x2="550" y2="135" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="550" y="112" width="186" height="44" rx="8" fill="#0f172a" stroke="#f59e0b"/>
+              <text x="643" y="131" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Yellow Traffic LED</text>
+              <text x="643" y="147" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono, monospace">GPIO 26</text>
+            </g>
+
+            <g class="pin-hotspot" data-pin="green" onclick="SafeCrossInnovation.selectPin('green')">
+              <line x1="465" y1="195" x2="550" y2="195" stroke="#10b981" stroke-width="2"/>
+              <rect x="550" y="172" width="186" height="44" rx="8" fill="#0f172a" stroke="#10b981"/>
+              <text x="643" y="191" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Green Traffic LED</text>
+              <text x="643" y="207" text-anchor="middle" fill="#34d399" font-size="10" font-family="JetBrains Mono, monospace">GPIO 27</text>
+            </g>
+
+            <g class="pin-hotspot" data-pin="buzzer" onclick="SafeCrossInnovation.selectPin('buzzer')">
+              <line x1="465" y1="255" x2="550" y2="255" stroke="#22d3ee" stroke-width="2"/>
+              <rect x="550" y="232" width="186" height="44" rx="8" fill="#0f172a" stroke="#22d3ee"/>
+              <text x="643" y="251" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">Warning Buzzer</text>
+              <text x="643" y="267" text-anchor="middle" fill="#22d3ee" font-size="10" font-family="JetBrains Mono, monospace">GPIO 23</text>
+            </g>
+          </svg>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card" style="background:var(--bg-inset);padding:14px">
+            <div style="font-size:0.72rem;color:var(--cyan);text-transform:uppercase;margin-bottom:4px">Selected Pin Inspector</div>
+            <strong id="pinExpName" style="font-size:1rem;display:block;margin-bottom:6px">Ultrasonic Sensor 1 (West)</strong>
+            <div style="font-size:0.82rem;margin-bottom:4px">GPIO: <strong class="mono" id="pinExpGpio" style="color:var(--cyan)">TRIG: GPIO 5 | ECHO: GPIO 18</strong></div>
+            <div style="font-size:0.82rem;margin-bottom:8px">Power: <strong class="mono" id="pinExpPower">5V VCC / GND</strong></div>
+            <p id="pinExpNote" style="font-size:0.8rem;color:var(--text-secondary)"></p>
+          </div>
+          <div class="hw-safety-callout">
+            <strong>Electrical Safety Note:</strong><br>
+            Ultrasonic sensor ECHO outputs <strong>5V</strong>. Use an appropriate voltage divider (e.g., 1 kΩ + 2 kΩ) to protect the ESP32 <strong>3.3V</strong> input.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 0C: IMPACT, COST, ROADMAP & TRANSPARENCY (MODULES 6, 7, 9, 10, 11)
+       ==================================================================== -->
+  <section class="page" id="page-impact-cost">
+    <div class="page-header">
+      <div>
+        <h2>Social Impact, Cost Calculator, Roadmap &amp; Transparency</h2>
+        <p>Honest engineering estimates, hypothetical safety-monitoring scenarios, and clear boundaries between implemented, simulated, and planned capabilities.</p>
+      </div>
+    </div>
+
+    <!-- MODULE 6: IMPACT SIMULATOR -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="card-title">Module 6 · Hypothetical Social Impact Simulator</div>
+        <span class="badge badge-amber">SIMULATED / HYPOTHETICAL ILLUSTRATION</span>
+      </div>
+      <div class="grid grid-command-sub" style="margin-bottom:14px">
+        <div class="grid grid-2" style="gap:10px">
+          <div><label style="font-size:0.76rem;color:var(--text-secondary)">Crossing Requests / Day</label><input class="input mono" type="number" id="impRequests" value="45" min="1" oninput="SafeCrossInnovation.updateImpact()"></div>
+          <div><label style="font-size:0.76rem;color:var(--text-secondary)">Traffic Interactions / Day</label><input class="input mono" type="number" id="impTraffic" value="320" min="1" oninput="SafeCrossInnovation.updateImpact()"></div>
+          <div><label style="font-size:0.76rem;color:var(--text-secondary)">Simulated Danger Scenario (%)</label><input class="input mono" type="number" id="impDangerPct" value="4" min="0" max="100" step="0.5" oninput="SafeCrossInnovation.updateImpact()"></div>
+          <div><label style="font-size:0.76rem;color:var(--text-secondary)">Monitored School Days</label><input class="input mono" type="number" id="impDays" value="200" min="1" oninput="SafeCrossInnovation.updateImpact()"></div>
+        </div>
+        <div class="grid grid-2" style="gap:10px">
+          <div class="card kpi-card"><div class="kpi-top"><span>Simulated Crossings</span><span class="badge badge-amber">HYPOTHETICAL</span></div><div class="kpi-val mono" id="impOutCrossings">9,000</div></div>
+          <div class="card kpi-card"><div class="kpi-top"><span>Potential Warning Events</span><span class="badge badge-amber">HYPOTHETICAL</span></div><div class="kpi-val mono" id="impOutWarnings">5,120</div></div>
+          <div class="card kpi-card"><div class="kpi-top"><span>Simulated Danger Scenarios</span><span class="badge badge-amber">HYPOTHETICAL</span></div><div class="kpi-val mono" id="impOutDanger">360</div></div>
+          <div class="card kpi-card"><div class="kpi-top"><span>Monitoring Coverage</span><span class="badge badge-cyan">CONCEPTUAL</span></div><div class="kpi-val mono sm" id="impOutCoverage">100% (Dual-Lane)</div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:12px">
+        <div class="risk-card-box risk-WARNING">
+          <strong>Conceptual Comparison: Conventional Uncontrolled Crossing</strong>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">No pedestrian-activated stop signal, no active ultrasonic warning, and no incident log of approaching breaches.</p>
+        </div>
+        <div class="risk-card-box">
+          <strong>Conceptual Comparison: SafeCross-Enabled Monitoring</strong>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">Active RED crossing window, dual-lane distance check, audio-visual alert on danger breach, and timestamped monitoring logs.</p>
+        </div>
+      </div>
+
+      <div class="hw-safety-callout">
+        <strong>Transparency Statement:</strong> These scenarios illustrate how the system could support school-zone safety monitoring. They are <strong>not</strong> measured real-world accident prevention results, and this comparison is conceptual rather than a scientifically validated effectiveness study.
+      </div>
+    </div>
+
+    <!-- MODULE 7: COST & AFFORDABILITY CALCULATOR -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <div class="card-title">Module 7 · Cost &amp; Affordability Calculator</div>
+        <span class="badge badge-cyan">Approximate Concept Document Estimates</span>
+      </div>
+      <div class="grid grid-command-sub">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Prototype Component</th><th>Min (₹)</th><th>Max (₹)</th></tr></thead>
+            <tbody>
+              <tr><td>ESP32 Board</td><td class="mono">₹500</td><td class="mono">₹700</td></tr>
+              <tr><td>Ultrasonic Sensors (2)</td><td class="mono">₹150</td><td class="mono">₹250</td></tr>
+              <tr><td>LEDs and Resistors</td><td class="mono">₹50</td><td class="mono">₹100</td></tr>
+              <tr><td>Buzzer and Push-Button</td><td class="mono">₹50</td><td class="mono">₹100</td></tr>
+              <tr><td>Breadboard, Wires, Power &amp; Enclosure</td><td class="mono">₹300</td><td class="mono">₹600</td></tr>
+              <tr><td><strong>Total Prototype (Per Unit)</strong></td><td class="mono" style="color:var(--cyan)"><strong>≈ ₹1,500</strong></td><td class="mono" style="color:var(--cyan)"><strong>≈ ₹2,500</strong></td></tr>
+              <tr><td><strong>Future Outdoor Installation (Per Site)</strong></td><td class="mono" style="color:var(--amber-bright)"><strong>≈ ₹5,000</strong></td><td class="mono" style="color:var(--amber-bright)"><strong>≈ ₹10,000</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="background:var(--bg-inset);padding:16px">
+          <strong style="display:block;margin-bottom:10px">Interactive Quantity &amp; Deployment Calculator</strong>
+          <div class="grid grid-2" style="gap:10px;margin-bottom:12px">
+            <div><label style="font-size:0.76rem;color:var(--text-secondary)">Prototype Kits (Quantity)</label><input class="input mono" type="number" id="costProtoQty" value="1" min="1" max="500" oninput="SafeCrossInnovation.updateCost()"></div>
+            <div><label style="font-size:0.76rem;color:var(--text-secondary)">Outdoor Gate Sites (Quantity)</label><input class="input mono" type="number" id="costSiteQty" value="1" min="0" max="500" oninput="SafeCrossInnovation.updateCost()"></div>
+          </div>
+          <div class="telemetry-list" style="gap:8px">
+            <div class="telemetry-row"><label>Prototype Cost Range</label><strong class="mono" id="costProtoTotal" style="color:var(--cyan)">₹1,500 – ₹2,500</strong></div>
+            <div class="telemetry-row"><label>Future Outdoor Installation Range</label><strong class="mono" id="costSiteTotal" style="color:var(--amber-bright)">₹5,000 – ₹10,000</strong></div>
+            <div class="telemetry-row"><label>Combined Approximate Estimate</label><strong class="mono" id="costCombinedTotal">₹6,500 – ₹12,500</strong></div>
+          </div>
+          <p style="font-size:0.73rem;color:var(--text-muted);margin-top:8px">All figures are approximate estimates from the concept document, distinguishing bench prototypes from future weatherproof outdoor installations.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE 9: BENEFICIARIES & SOCIAL IMPACT -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><div class="card-title">Module 9 · Beneficiaries &amp; Multi-Dimensional Impact</div></div>
+      <div class="grid grid-3" style="margin-bottom:14px">
+        <div class="card" style="background:var(--bg-inset)"><strong style="color:var(--cyan)">Social Impact</strong><p style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px">Safer crossing support and more orderly traffic monitoring outside school gates.</p></div>
+        <div class="card" style="background:var(--bg-inset)"><strong style="color:var(--green-bright)">Economic Impact</strong><p style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px">Affordable ₹1,500–2,500 prototype design with accessible local maintenance potential.</p></div>
+        <div class="card" style="background:var(--bg-inset)"><strong style="color:var(--amber-bright)">Educational Impact</strong><p style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px">Hands-on STEM learning in electronics, coding, IoT, AI vision, and civic problem-solving.</p></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-cyan">School Students (Classes VI–VIII+)</span>
+        <span class="badge badge-muted">Parents &amp; Guardians</span>
+        <span class="badge badge-muted">Teachers &amp; School Staff</span>
+        <span class="badge badge-muted">Drivers &amp; Commuters</span>
+        <span class="badge badge-muted">Hospital Visitors</span>
+        <span class="badge badge-muted">Elderly Pedestrians</span>
+        <span class="badge badge-muted">Wider Community</span>
+      </div>
+    </div>
+
+    <!-- MODULE 10: IMPLEMENTATION & SCALABILITY -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><div class="card-title">Module 10 · Phased Implementation Roadmap &amp; Potential Partners</div></div>
+      <div class="slide-steps-grid" style="margin-bottom:12px">
+        <div class="slide-step"><span>PHASE 1</span><strong>Model Road Testing</strong><p>Prototype testing and timing validation on a model road.</p></div>
+        <div class="slide-step"><span>PHASE 2</span><strong>Community Feedback</strong><p>Gather inputs from students, teachers, and drivers.</p></div>
+        <div class="slide-step"><span>PHASE 3</span><strong>School-Gate Pilot</strong><p>Proposed pilot with Principal and traffic-authority permission.</p></div>
+        <div class="slide-step"><span>PHASE 4</span><strong>Reliability Upgrades</strong><p>Improve sensor reliability and weatherproof protection.</p></div>
+        <div class="slide-step"><span>PHASE 5</span><strong>School Expansion</strong><p>Potential expansion to additional schools.</p></div>
+        <div class="slide-step"><span>PHASE 6</span><strong>Public Crossings</strong><p>Potential adoption near hospitals, markets, and busy crossings.</p></div>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-secondary)">
+        <strong>Potential Adoption Partners (Concept Document):</strong> Kendriya Vidyalaya Sangathan, Municipal Corporations, Traffic Police, Hospitals, Road Safety Departments, Smart City Projects, Resident Welfare Associations, CSR Programmes, NGOs.
+        <em style="color:var(--text-muted)"> (Listing indicates potential future collaboration only; none of these organisations have formally approved or adopted SafeCross.)</em>
+      </p>
+    </div>
+
+    <!-- MODULE 11: LIMITATIONS & TRANSPARENCY -->
+    <div class="card">
+      <div class="card-head"><div class="card-title">Module 11 · Limitations &amp; Engineering Transparency Matrix</div></div>
+      <div class="grid grid-3" style="margin-bottom:14px">
+        <div class="risk-card-box">
+          <span class="badge badge-green" style="margin-bottom:6px">IMPLEMENTED</span>
+          <ul class="slide-list" style="font-size:0.8rem">
+            <li>SafeCross traffic &amp; crossing state machine</li>
+            <li>Configurable threshold (100 cm) &amp; timer (10s)</li>
+            <li>Alert Centre, Incident Audit &amp; Analytics</li>
+            <li>3D / 2D Digital Twin &amp; PDF Export Centre</li>
+            <li>OpenCV/YOLO API &amp; Webcam interface</li>
+          </ul>
+        </div>
+        <div class="risk-card-box risk-WARNING">
+          <span class="badge badge-amber" style="margin-bottom:6px">SIMULATED</span>
+          <ul class="slide-list" style="font-size:0.8rem">
+            <li>ESP32 controller &amp; ultrasonic distance stream</li>
+            <li>Vehicle movement &amp; danger breach scenarios</li>
+            <li>AI Vision demo feed (when no .pt model)</li>
+            <li>Hypothetical social impact projections</li>
+          </ul>
+        </div>
+        <div class="risk-card-box" style="border-left-color:var(--cyan)">
+          <span class="badge badge-cyan" style="margin-bottom:6px">PLANNED</span>
+          <ul class="slide-list" style="font-size:0.8rem">
+            <li>Solar power &amp; outdoor IP enclosure</li>
+            <li>Radar / IR sensors for weather resilience</li>
+            <li>Sensor failure protection &amp; false-alert filtering</li>
+            <li>Calibrated vehicle speed &amp; multi-school Wi-Fi network</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="slide-list" style="font-size:0.82rem">
+        <li>Ultrasonic sensors have an approximate range of 2–4 metres and readings may be affected by weather and sensor angle.</li>
+        <li>Radar or IR sensors, sensor failure protection, and false-alert filtering are planned improvements for future versions.</li>
+        <li>Traffic enforcement and driver discipline remain essential — SafeCross supports safety monitoring and does not replace traffic authorities.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 0D: JUDGE Q&A PREPARATION (MODULE 13)
+       ==================================================================== -->
+  <section class="page" id="page-qa">
+    <div class="page-header">
+      <div>
+        <h2>Judge Q&amp;A Preparation Studio (15 Competition Questions)</h2>
+        <p>Practice concise, honest answers that clearly separate implemented software, simulated demonstrations, and planned hardware upgrades.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="badge badge-cyan mono" id="qaPracticeClock">00:00</span>
+        <button class="btn btn-sm btn-primary" onclick="SafeCrossQA.randomQuestion()">Random Question</button>
+        <button class="btn btn-sm btn-amber" id="btnQaPractice" onclick="SafeCrossQA.togglePracticeMode()">Start Practice Timer</button>
+        <button class="btn btn-sm" onclick="SafeCrossQA.showAll()">Show All</button>
+        <button class="btn btn-sm" onclick="SafeCrossQA.hideAll()">Hide All</button>
+      </div>
+    </div>
+    <div class="grid grid-2" id="qaListContainer"></div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 0E: PROFESSIONAL EXPORT CENTRE (MODULE 14)
+       ==================================================================== -->
+  <section class="page" id="page-export-centre">
+    <div class="page-header no-print">
+      <div>
+        <h2>Professional Export Centre — Branded Competition Reports</h2>
+        <p>Preview and export competition-ready PDF documents with SafeCross branding, tables, and real incident records.</p>
+      </div>
+      <button class="btn btn-primary" onclick="SafeCrossExport.printCurrent()">Export / Save as PDF</button>
+    </div>
+
+    <div class="card no-print" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm active-toggle" data-export-key="overview" onclick="SafeCrossExport.preview('overview')">1. Project Overview PDF</button>
+        <button class="btn btn-sm" data-export-key="architecture" onclick="SafeCrossExport.preview('architecture')">2. Technical Architecture PDF</button>
+        <button class="btn btn-sm" data-export-key="hardware" onclick="SafeCrossExport.preview('hardware')">3. Hardware Connection Ref</button>
+        <button class="btn btn-sm" data-export-key="cost" onclick="SafeCrossExport.preview('cost')">4. Cost Breakdown</button>
+        <button class="btn btn-sm" data-export-key="innovation" onclick="SafeCrossExport.preview('innovation')">5. Innovation Summary</button>
+        <button class="btn btn-sm" data-export-key="impact" onclick="SafeCrossExport.preview('impact')">6. Social Impact Report</button>
+        <button class="btn btn-sm" data-export-key="roadmap" onclick="SafeCrossExport.preview('roadmap')">7. Implementation Roadmap</button>
+        <button class="btn btn-sm" data-export-key="presentation" onclick="SafeCrossExport.preview('presentation')">8. Complete Judge Deck PDF</button>
+        <button class="btn btn-sm" data-export-key="incidents" onclick="SafeCrossExport.preview('incidents')">9. Live Incident Report</button>
+      </div>
+    </div>
+
+    <div class="export-sheet" id="exportPreviewDoc"></div>
+  </section>
 
   <!-- PRESENTATION / JUDGE DEMO MODE HUD -->
   <div class="presentation-hud" id="presentationHud">
@@ -127,7 +636,7 @@
   <!-- ====================================================================
        PAGE 1: COMMAND CENTER DASHBOARD
        ==================================================================== -->
-  <main class="page active" id="page-command">
+  <main class="page" id="page-command">
     <!-- 6 Main KPI Analytics Cards -->
     <section class="grid grid-6" style="margin-bottom:16px" aria-label="Primary Telemetry Metrics">
       <div class="card kpi-card">
@@ -1133,9 +1642,48 @@
     </div>
   </div>
 
+  <!-- ====================================================================
+       MODULE 12: FULL-SCREEN 13-SLIDE JUDGE PRESENTATION MODE
+       ==================================================================== -->
+  <div class="deck-overlay" id="judgeDeckOverlay" role="dialog" aria-label="Judge Presentation Mode">
+    <div class="deck-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="badge badge-cyan">SAFECROSS · JUDGE PRESENTATION</span>
+        <span class="mono" id="deckCounter" style="font-size:0.82rem">Slide 1 / 13</span>
+        <span class="mono" id="deckTimer" style="font-size:0.82rem;color:var(--text-secondary)">00:00</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm" id="deckAutoBtn" onclick="SafeCrossDeck.toggleAuto()">Auto Walkthrough</button>
+        <button class="btn btn-sm btn-cyan" onclick="SafeCrossDeck.toggleFullscreen()">Fullscreen (F)</button>
+        <button class="btn btn-sm btn-danger" onclick="SafeCrossDeck.close()">Exit Presentation (Esc)</button>
+      </div>
+    </div>
+
+    <div class="deck-stage">
+      <div class="deck-kicker" id="deckKicker"></div>
+      <h2 class="deck-title" id="deckTitle"></h2>
+      <div class="deck-subtitle" id="deckSubtitle"></div>
+      <div id="deckBody"></div>
+    </div>
+
+    <div class="deck-bottom">
+      <div style="flex:1;min-width:180px">
+        <div class="pres-progress-track" style="width:100%">
+          <div class="pres-progress-fill" id="deckProgress"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:0.75rem;color:var(--text-muted)">Keys: ← / → · Space · F · Esc</span>
+        <button class="btn btn-sm" id="deckPrevBtn" onclick="SafeCrossDeck.prev()">← Previous Slide</button>
+        <button class="btn btn-sm btn-primary" id="deckNextBtn" onclick="SafeCrossDeck.next()">Next Slide →</button>
+      </div>
+    </div>
+  </div>
+
   <script src="engine.js"></script>
   <script src="ai_vision.js"></script>
   <script src="digital_twin.js"></script>
   <script src="ui.js"></script>
+  <script src="innovation.js"></script>
 </body>
 </html>
