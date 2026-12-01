@@ -60,10 +60,6 @@
     </nav>
 
     <div class="header-actions">
-      <button class="btn-present" onclick="SafeCrossDeck.open()">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        Judge Presentation (13 Slides)
-      </button>
       <button class="btn btn-sm btn-cyan" id="btnPresentationMode" onclick="SafeCrossEngine.startPresentationMode()">
         Live AI Demo
       </button>
@@ -119,7 +115,6 @@
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn btn-primary" onclick="showPage('command')">Live Demonstration</button>
-            <button class="btn btn-cyan" onclick="SafeCrossDeck.open()">Launch 13-Slide Judge Presentation</button>
             <button class="btn" onclick="document.getElementById('showcaseExploreAnchor').scrollIntoView({behavior:'smooth'})">Explore Innovation</button>
           </div>
         </div>
@@ -605,8 +600,7 @@
         <button class="btn btn-sm" data-export-key="innovation" onclick="SafeCrossExport.preview('innovation')">5. Innovation Summary</button>
         <button class="btn btn-sm" data-export-key="impact" onclick="SafeCrossExport.preview('impact')">6. Social Impact Report</button>
         <button class="btn btn-sm" data-export-key="roadmap" onclick="SafeCrossExport.preview('roadmap')">7. Implementation Roadmap</button>
-        <button class="btn btn-sm" data-export-key="presentation" onclick="SafeCrossExport.preview('presentation')">8. Complete Judge Deck PDF</button>
-        <button class="btn btn-sm" data-export-key="incidents" onclick="SafeCrossExport.preview('incidents')">9. Live Incident Report</button>
+        <button class="btn btn-sm" data-export-key="incidents" onclick="SafeCrossExport.preview('incidents')">8. Live Incident Report</button>
       </div>
     </div>
 
@@ -616,9 +610,9 @@
   <!-- PRESENTATION / JUDGE DEMO MODE HUD -->
   <div class="presentation-hud" id="presentationHud">
     <div class="pres-left">
-      <span class="pres-badge">Judge Demo</span>
+      <span class="pres-badge">Live AI Demo</span>
       <div class="pres-step-info">
-        <strong id="presStepTitle">Step 1 of 13 — Judge Presentation Mode</strong>
+        <strong id="presStepTitle">Live AI Demonstration</strong>
         <span id="presStepCaption">Initializing demonstration sequence...</span>
       </div>
     </div>
@@ -628,7 +622,7 @@
     <div class="pres-controls">
       <button class="btn btn-sm" id="btnPresPause" onclick="SafeCrossEngine.pausePresentationMode()">Pause Demo</button>
       <button class="btn btn-sm btn-cyan" onclick="SafeCrossEngine.restartPresentationMode()">Restart Demo</button>
-      <button class="btn btn-sm btn-danger" onclick="SafeCrossEngine.exitPresentationMode()">Exit Presentation</button>
+      <button class="btn btn-sm btn-danger" onclick="SafeCrossEngine.exitPresentationMode()">Exit Live Demo</button>
     </div>
   </div>
 
@@ -1637,44 +1631,6 @@
           • Future Scope: Solar power, vehicle speed calculation, Wi-Fi telemetry, radar/IR sensors.<br>
           • Limitations: Ultrasonic range ~2–4m; affected by weather/angle; supports but does not replace traffic enforcement.
         </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====================================================================
-       MODULE 12: FULL-SCREEN 13-SLIDE JUDGE PRESENTATION MODE
-       ==================================================================== -->
-  <div class="deck-overlay" id="judgeDeckOverlay" role="dialog" aria-label="Judge Presentation Mode">
-    <div class="deck-topbar">
-      <div style="display:flex;align-items:center;gap:12px">
-        <span class="badge badge-cyan">SAFECROSS · JUDGE PRESENTATION</span>
-        <span class="mono" id="deckCounter" style="font-size:0.82rem">Slide 1 / 13</span>
-        <span class="mono" id="deckTimer" style="font-size:0.82rem;color:var(--text-secondary)">00:00</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm" id="deckAutoBtn" onclick="SafeCrossDeck.toggleAuto()">Auto Walkthrough</button>
-        <button class="btn btn-sm btn-cyan" onclick="SafeCrossDeck.toggleFullscreen()">Fullscreen (F)</button>
-        <button class="btn btn-sm btn-danger" onclick="SafeCrossDeck.close()">Exit Presentation (Esc)</button>
-      </div>
-    </div>
-
-    <div class="deck-stage">
-      <div class="deck-kicker" id="deckKicker"></div>
-      <h2 class="deck-title" id="deckTitle"></h2>
-      <div class="deck-subtitle" id="deckSubtitle"></div>
-      <div id="deckBody"></div>
-    </div>
-
-    <div class="deck-bottom">
-      <div style="flex:1;min-width:180px">
-        <div class="pres-progress-track" style="width:100%">
-          <div class="pres-progress-fill" id="deckProgress"></div>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <span style="font-size:0.75rem;color:var(--text-muted)">Keys: ← / → · Space · F · Esc</span>
-        <button class="btn btn-sm" id="deckPrevBtn" onclick="SafeCrossDeck.prev()">← Previous Slide</button>
-        <button class="btn btn-sm btn-primary" id="deckNextBtn" onclick="SafeCrossDeck.next()">Next Slide →</button>
       </div>
     </div>
   </div>

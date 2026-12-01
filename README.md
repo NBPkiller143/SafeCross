@@ -44,7 +44,7 @@ SafeCross combines a low-cost **ESP32-based hardware concept** with a **responsi
 ## 5. Key Features
 
 ### Implemented in Software
-- **Innovation Showcase & Competition Hub (`#page-showcase`, `#page-architecture`, `#page-impact-cost`, `#page-qa`, `#page-export-centre`):** Hero overview, Before/After problem comparison, interactive 4-layer architecture explorer, interactive ESP32 pinout diagram, 6-step synchronized workflow, hypothetical impact simulator, concept-document cost calculator, 15-question Judge Q&A studio, 13-slide full-screen Judge Presentation Mode, and 9 printable PDF reports.
+- **Innovation Showcase & Competition Hub (`#page-showcase`, `#page-architecture`, `#page-impact-cost`, `#page-qa`, `#page-export-centre`):** Hero overview, Before/After problem comparison, interactive 4-layer architecture explorer, interactive ESP32 pinout diagram, 6-step synchronized workflow, hypothetical impact simulator, concept-document cost calculator, 15-question Judge Q&A studio, and 8 printable PDF reports.
 - **Command Center & Live Monitoring (`#page-command`, `#page-monitoring`):** 6 live KPI cards, top-down animated SVG road view, traffic control panel (`GREEN`, `YELLOW`, `RED`, `FLASHING RED`), dual ultrasonic sensor meters, and Intelligent Alert Centre.
 - **Digital Twin (`#page-digital-twin`):** Zero-dependency 3D perspective & 2D top-down school-zone canvas synchronized directly with `SafeCrossEngine`.
 - **AI Vision Center (`#page-vision`):** Browser `getUserMedia` camera preview + Flask OpenCV/YOLO endpoint (`/api/vision/detect`), virtual school-zone ROI, local privacy guarantee (no facial recognition, no identity tracking, no default footage storage), and an explicitly labeled Simulation Mode when no `.pt` model is loaded.
@@ -84,7 +84,7 @@ SAFECROSS/
 ├── ui.js                   # DOM bindings, SVG road view, Canvas charts, settings & drawer controllers
 ├── ai_vision.js            # Browser webcam capture, ROI overlay, YOLO API client & Vision Simulation Mode
 ├── digital_twin.js         # Zero-dependency 3D/2D Canvas Digital Twin synchronized to SafeCrossEngine
-├── innovation.js           # Architecture/Pinout explorers, calculators, 13-slide Deck, Q&A & Export Centre
+├── innovation.js           # Architecture/Pinout explorers, calculators, Q&A & Export Centre
 ├── server.py               # Optional Flask backend serving static files & /api/vision/* YOLO endpoints
 ├── requirements.txt        # Python backend dependencies
 ├── requirements-ai.txt     # Optional local OpenCV + YOLO dependencies

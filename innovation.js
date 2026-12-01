@@ -1,7 +1,6 @@
 /* ==========================================================================
    SAFECROSS — FINAL INNOVATION EDITION
-   Competition Presentation, Architecture Explorer, Calculators,
-   13-Slide Judge Presentation Mode, Q&A Prep & Branded Export Centre
+   Architecture Explorer, Calculators, Q&A Prep & Branded Export Centre
    ========================================================================== */
 
 (function (global) {
@@ -194,305 +193,6 @@
       }
     }
   }
-
-  // ========================================================================
-  // MODULE 12: FULL-SCREEN 13-SLIDE JUDGE PRESENTATION MODE
-  // ========================================================================
-  const JUDGE_SLIDES = [
-    {
-      num: 1,
-      kicker: 'SEWA FIRST INNOVATION CHALLENGE · THEME 5: SURAKSHIT BHARAT · TRACK A',
-      title: 'SAFECROSS',
-      subtitle: 'Smart School-Zone Road Safety System',
-      body: `
-        <p class="slide-lead">"Intelligent Technology. Safer Crossings. Better Communities."</p>
-        <div class="slide-meta-grid">
-          <div class="slide-stat-box"><span>Organisation</span><strong>PM SHRI Kendriya Vidyalaya ASC Centre(S), Bengaluru</strong></div>
-          <div class="slide-stat-box"><span>Competition</span><strong>Sewa First Innovation Challenge – Sewa Sankalp Abhiyan</strong></div>
-          <div class="slide-stat-box"><span>Theme &amp; Track</span><strong>Theme 5: Surakshit Bharat · Track A (Product / Tech Solution)</strong></div>
-          <div class="slide-stat-box"><span>Core Platform</span><strong>ESP32 Hardware Concept + AI Vision + Digital Twin</strong></div>
-        </div>`
-    },
-    {
-      num: 2,
-      kicker: 'SLIDE 02 · PROBLEM STATEMENT',
-      title: 'The School-Zone Road Safety Problem',
-      subtitle: 'Why students face daily risk outside school gates',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <h4>Observed School-Zone Challenges</h4>
-            <ul class="slide-list">
-              <li>Lack of controlled pedestrian crossings near school gates.</li>
-              <li>Vehicles may fail to slow down or yield in time.</li>
-              <li>Mixed traffic conditions (cars, two-wheelers, buses, bicycles).</li>
-              <li>Heightened risk for younger children (especially Classes VI–VIII and primary students).</li>
-              <li>High cost of commercial smart-traffic infrastructure limits deployment.</li>
-            </ul>
-          </div>
-          <div class="slide-panel accent-amber">
-            <h4>The Core Gap</h4>
-            <p>Static painted zebra crossings and warning boards do not actively alert distracted drivers or warn students when an approaching vehicle fails to stop.</p>
-          </div>
-        </div>`
-    },
-    {
-      num: 3,
-      kicker: 'SLIDE 03 · PROPOSED SOLUTION',
-      title: 'The SafeCross Solution',
-      subtitle: 'Responsive, affordable, vehicle-aware pedestrian protection',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <h4>Core Hardware Concept</h4>
-            <ul class="slide-list">
-              <li><strong>Pedestrian Push-Button (GPIO 4)</strong> for on-demand crossing requests.</li>
-              <li><strong>Traffic LEDs (GPIO 25/26/27)</strong> displaying Green, Yellow, Red &amp; Flashing Red.</li>
-              <li><strong>Warning Buzzer (GPIO 23)</strong> providing audio alerts for drivers and students.</li>
-              <li><strong>Dual Ultrasonic Sensors (GPIO 5/18 &amp; 19/21)</strong> monitoring both lanes.</li>
-              <li><strong>ESP32 Controller</strong> coordinating deterministic timing and safety logic.</li>
-            </ul>
-          </div>
-          <div class="slide-panel accent-cyan">
-            <h4>Before vs. After SafeCross</h4>
-            <p><strong>Before:</strong> Uncontrolled crossing, no vehicle warning, no danger detection.</p>
-            <p style="margin-top:10px"><strong>After:</strong> Student triggers RED signal → Sensors verify approaching vehicles → Immediate flashing red + fast buzzer alert if a vehicle enters &le; 100 cm.</p>
-          </div>
-        </div>`
-    },
-    {
-      num: 4,
-      kicker: 'SLIDE 04 · SYSTEM WORKFLOW',
-      title: 'How SafeCross Works',
-      subtitle: 'Deterministic 6-step crossing & danger-response cycle',
-      body: `
-        <div class="slide-steps-grid">
-          <div class="slide-step"><span>01</span><strong>Normal Flow</strong><p>Green signal active; ultrasonic sensors monitor both lanes.</p></div>
-          <div class="slide-step"><span>02</span><strong>Button Press</strong><p>Student presses crossing button (GPIO 4).</p></div>
-          <div class="slide-step"><span>03</span><strong>RED + Buzzer</strong><p>Signal turns RED; buzzer sounds; 10s timer starts.</p></div>
-          <div class="slide-step"><span>04</span><strong>Lane Scan</strong><p>Ultrasonic sensors track vehicle distance in real time.</p></div>
-          <div class="slide-step"><span>05</span><strong>Danger Alert</strong><p>Vehicle &le; 100 cm triggers flashing RED + fast buzzer + log.</p></div>
-          <div class="slide-step"><span>06</span><strong>Safe Reset</strong><p>Crossing timer completes and traffic returns to GREEN.</p></div>
-        </div>
-        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn-primary" onclick="SafeCrossEngine.requestCrossing()">Trigger Live Crossing Now</button>
-          <button class="btn btn-danger" onclick="SafeCrossEngine.simDangerScenario()">Trigger Live Danger Alert</button>
-        </div>`
-    },
-    {
-      num: 5,
-      kicker: 'SLIDE 05 · HARDWARE & ESP32 ARCHITECTURE',
-      title: 'Proposed ESP32 Hardware Architecture',
-      subtitle: 'Concept-document pinout with electrical safety engineering',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <table class="data-table">
-              <thead><tr><th>Component</th><th>Proposed GPIO</th></tr></thead>
-              <tbody>
-                <tr><td>Pedestrian Push-Button</td><td class="mono">GPIO 4</td></tr>
-                <tr><td>Red / Yellow / Green LEDs</td><td class="mono">GPIO 25 / 26 / 27</td></tr>
-                <tr><td>Warning Buzzer</td><td class="mono">GPIO 23</td></tr>
-                <tr><td>Ultrasonic Sensor 1 (TRIG/ECHO)</td><td class="mono">GPIO 5 / 18</td></tr>
-                <tr><td>Ultrasonic Sensor 2 (TRIG/ECHO)</td><td class="mono">GPIO 19 / 21</td></tr>
-                <tr><td>Power Supply</td><td class="mono">5V USB / Power Bank (VIN/GND)</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="slide-panel accent-amber">
-            <h4>Electrical Safety &amp; Transparency</h4>
-            <p>HC-SR04 ECHO outputs <strong>5V</strong>. A resistive voltage divider (e.g., 1 kΩ + 2 kΩ) steps this down to protect the ESP32 <strong>3.3V</strong> GPIO input.</p>
-            <p style="margin-top:10px">Note: Web dashboard runs in clearly labeled <strong>Simulation Mode</strong> when physical ESP32 hardware is not attached.</p>
-          </div>
-        </div>`
-    },
-    {
-      num: 6,
-      kicker: 'SLIDE 06 · AI VISION INTELLIGENCE',
-      title: 'AI Vision Center Demonstration',
-      subtitle: 'Local computer vision with strict privacy & honest status indicators',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <h4>Capabilities &amp; Ethics</h4>
-            <ul class="slide-list">
-              <li>Supports authorized local webcam + Flask OpenCV/YOLO backend (<code>person, car, motorcycle, bus, truck, bicycle</code>).</li>
-              <li>Configurable virtual school-zone ROI with zone occupancy status.</li>
-              <li>Privacy-first: local processing, no facial recognition, no identity tracking, no default footage storage.</li>
-              <li>Explicitly labeled <strong>Simulated Vision Demo</strong> when no <code>.pt</code> weights or camera are present.</li>
-            </ul>
-            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-cyan" onclick="SafeCrossVision.setSimScenario('both')">Run Vision Demo Frame</button>
-              <button class="btn" onclick="SafeCrossDeck.close(); showPage('vision')">Open AI Vision Center</button>
-            </div>
-          </div>
-          <div class="slide-panel accent-cyan">
-            <h4>Live Vision State</h4>
-            <div id="deckVisionStatus" style="font-size:0.9rem;line-height:1.7"></div>
-          </div>
-        </div>`
-    },
-    {
-      num: 7,
-      kicker: 'SLIDE 07 · DIGITAL TWIN ENGINE',
-      title: 'Interactive School-Zone Digital Twin',
-      subtitle: 'Synchronized 3D / 2D virtual twin connected to SafeCrossEngine',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <h4>Single Source of Truth</h4>
-            <ul class="slide-list">
-              <li>3D interactive school campus, road lanes, zebra crossing, signal mast, and dual ultrasonic cones.</li>
-              <li>Supports Cars, School Buses, Motorcycles, and Bicycles across two lanes.</li>
-              <li>Synchronized live with dashboard traffic lights, countdown, and danger alerts.</li>
-              <li>Interactive camera orbit, zoom, 2D/3D toggle, and layer controls.</li>
-            </ul>
-            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-primary" onclick="SafeCrossTwin.runScenario('danger')">Run Twin Danger Scenario</button>
-              <button class="btn" onclick="SafeCrossDeck.close(); showPage('digital-twin')">Open 3D Digital Twin</button>
-            </div>
-          </div>
-          <div class="slide-panel accent-cyan">
-            <h4>Live Synchronized Twin Telemetry</h4>
-            <div id="deckTwinStatus" style="font-size:0.9rem;line-height:1.7"></div>
-          </div>
-        </div>`
-    },
-    {
-      num: 8,
-      kicker: 'SLIDE 08 · INNOVATION & DIFFERENTIATION',
-      title: 'Innovation & Unique Features',
-      subtitle: 'Original hardware concept + modern software extensions',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <h4>Original Concept Innovation</h4>
-            <ul class="slide-list">
-              <li>Pedestrian-activated traffic control instead of blind timers.</li>
-              <li>Vehicle-aware danger detection using dual ultrasonic sensors.</li>
-              <li>Combined visual (flashing LED) and audio (buzzer) alerts.</li>
-              <li>Low-cost modular build using off-the-shelf components.</li>
-              <li>Upgradeable ESP32 architecture for future solar &amp; IoT expansion.</li>
-            </ul>
-          </div>
-          <div class="slide-panel accent-cyan">
-            <h4>SafeCross 3.0 Software Extensions</h4>
-            <ul class="slide-list">
-              <li>AI Vision Center for vehicle/pedestrian ROI detection.</li>
-              <li>Interactive 3D / 2D Digital Twin simulation.</li>
-              <li>Transparent rule-based Risk Analysis engine.</li>
-              <li>Real-time Alert Centre, Incident Audit Log &amp; Analytics.</li>
-            </ul>
-          </div>
-        </div>`
-    },
-    {
-      num: 9,
-      kicker: 'SLIDE 09 · COST & AFFORDABILITY',
-      title: 'Estimated Cost & Affordability',
-      subtitle: 'Approximate estimates from the SafeCross Concept Document',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel">
-            <table class="data-table">
-              <thead><tr><th>Prototype Component</th><th>Approx. Estimate</th></tr></thead>
-              <tbody>
-                <tr><td>ESP32 Microcontroller Board</td><td class="mono">₹500–700</td></tr>
-                <tr><td>Ultrasonic Sensors (×2)</td><td class="mono">₹150–250</td></tr>
-                <tr><td>Traffic LEDs &amp; Resistors</td><td class="mono">₹50–100</td></tr>
-                <tr><td>Buzzer &amp; Push-Button</td><td class="mono">₹50–100</td></tr>
-                <tr><td>Breadboard, Wires, Power &amp; Enclosure</td><td class="mono">₹300–600</td></tr>
-                <tr><td><strong>Total Prototype Cost</strong></td><td class="mono" style="color:var(--cyan)"><strong>≈ ₹1,500–2,500</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="slide-panel accent-cyan">
-            <h4>Deployment Economics</h4>
-            <p><strong>Prototype Build:</strong> ≈ ₹1,500–2,500 per bench/model unit.</p>
-            <p style="margin-top:10px"><strong>Proposed Future Outdoor Installation:</strong> ≈ ₹5,000–10,000 per school-gate site (weatherproof housing, poles, high-brightness lamps &amp; power).</p>
-            <p style="margin-top:10px;font-size:0.8rem;color:var(--text-muted)">All figures are approximate estimates from the concept document, not supplier quotes.</p>
-          </div>
-        </div>`
-    },
-    {
-      num: 10,
-      kicker: 'SLIDE 10 · SOCIAL IMPACT',
-      title: 'Beneficiaries & Community Value',
-      subtitle: 'Designed for safer school crossings and STEM empowerment',
-      body: `
-        <div class="slide-steps-grid">
-          <div class="slide-step"><span>01</span><strong>Students (Classes VI–VIII+)</strong><p>Structured, visible crossing support outside school gates.</p></div>
-          <div class="slide-step"><span>02</span><strong>Parents &amp; Teachers</strong><p>Greater confidence and safer dismissal supervision.</p></div>
-          <div class="slide-step"><span>03</span><strong>Drivers &amp; Commuters</strong><p>Clear visual/audio warnings in congested school zones.</p></div>
-          <div class="slide-step"><span>04</span><strong>Hospitals &amp; Elderly</strong><p>Transferable concept for clinics and senior crossings.</p></div>
-          <div class="slide-step"><span>05</span><strong>Economic Value</strong><p>Affordable components enabling local school maintenance.</p></div>
-          <div class="slide-step"><span>06</span><strong>STEM Learning</strong><p>Hands-on electronics, IoT, coding &amp; AI education.</p></div>
-        </div>`
-    },
-    {
-      num: 11,
-      kicker: 'SLIDE 11 · ROADMAP & SCALABILITY',
-      title: 'Phased Implementation Roadmap',
-      subtitle: 'Responsible progression from model testing to community pilots',
-      body: `
-        <div class="slide-steps-grid">
-          <div class="slide-step"><span>P1</span><strong>Model Road Testing</strong><p>Bench &amp; tabletop prototype validation.</p></div>
-          <div class="slide-step"><span>P2</span><strong>Stakeholder Feedback</strong><p>Inputs from students, teachers &amp; drivers.</p></div>
-          <div class="slide-step"><span>P3</span><strong>School-Gate Pilot</strong><p>Proposed pilot with principal &amp; traffic authority permission.</p></div>
-          <div class="slide-step"><span>P4</span><strong>Weatherproofing</strong><p>Sensor reliability, enclosure &amp; filtering upgrades.</p></div>
-          <div class="slide-step"><span>P5</span><strong>Multi-School Scale</strong><p>Potential expansion across school clusters.</p></div>
-          <div class="slide-step"><span>P6</span><strong>Public Crossings</strong><p>Potential adoption near hospitals &amp; markets.</p></div>
-        </div>`
-    },
-    {
-      num: 12,
-      kicker: 'SLIDE 12 · LIMITATIONS & FUTURE SCOPE',
-      title: 'Engineering Transparency & Next Steps',
-      subtitle: 'Honest separation of implemented, simulated, and planned capabilities',
-      body: `
-        <div class="slide-two-col">
-          <div class="slide-panel accent-amber">
-            <h4>Known Limitations</h4>
-            <ul class="slide-list">
-              <li>Ultrasonic sensor range is ~2–4 metres.</li>
-              <li>Rain, dust, and mounting angle can affect ultrasonic readings.</li>
-              <li>Sensor failure protection &amp; false-alert filtering need further development.</li>
-              <li>Supports road safety monitoring but never replaces traffic police or driver discipline.</li>
-            </ul>
-          </div>
-          <div class="slide-panel accent-cyan">
-            <h4>Planned Future Extensions</h4>
-            <ul class="slide-list">
-              <li>Solar power system for off-grid school gates.</li>
-              <li>Calibrated vehicle speed measurement.</li>
-              <li>Live Wi-Fi monitoring network across schools.</li>
-              <li>Weather-resilient radar or IR sensors.</li>
-            </ul>
-          </div>
-        </div>`
-    },
-    {
-      num: 13,
-      kicker: 'SLIDE 13 · CONCLUSION',
-      title: 'SafeCross — Surakshit Bharat',
-      subtitle: 'Intelligent Technology. Safer Crossings. Better Communities.',
-      body: `
-        <div class="slide-panel" style="text-align:center;padding:28px">
-          <h3 style="color:var(--cyan);font-size:1.35rem;margin-bottom:10px">Thank You, Judges &amp; Evaluators</h3>
-          <p style="max-width:720px;margin:0 auto 18px;color:var(--text-secondary)">
-            SafeCross combines an affordable ₹1,500–2,500 ESP32 hardware concept with AI Vision awareness, a synchronized 3D Digital Twin, and transparent risk analytics to make school-zone crossings safer.
-          </p>
-          <p style="font-size:0.85rem;color:var(--text-muted)">
-            PM SHRI Kendriya Vidyalaya ASC Centre(S), Bengaluru · Sewa First Innovation Challenge – Sewa Sankalp Abhiyan
-          </p>
-          <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-            <button class="btn btn-primary" onclick="SafeCrossDeck.close(); SafeCrossEngine.startPresentationMode()">Run 16-Step Live AI Simulation</button>
-            <button class="btn btn-cyan" onclick="SafeCrossDeck.close(); showPage('qa')">Open Judge Q&amp;A Prep</button>
-            <button class="btn" onclick="SafeCrossDeck.close(); showPage('export-centre')">Export Judge PDFs</button>
-          </div>
-        </div>`
-    }
-  ];
 
   // ========================================================================
   // MODULE 13: JUDGE Q&A PREPARATION (15 QUESTIONS)
@@ -692,152 +392,6 @@
   };
 
   // ========================================================================
-  // JUDGE 13-SLIDE PRESENTATION MODE CONTROLLER
-  // ========================================================================
-  let deckIndex = 0;
-  let deckAutoTimer = null;
-  let deckTimerInterval = null;
-  let deckStartedAt = 0;
-
-  const SafeCrossDeck = {
-    open(startSlide) {
-      deckIndex = typeof startSlide === 'number' ? Math.max(0, Math.min(JUDGE_SLIDES.length - 1, startSlide)) : 0;
-      const overlay = $('judgeDeckOverlay');
-      if (!overlay) return;
-      overlay.classList.add('open');
-      deckStartedAt = Date.now();
-      if (deckTimerInterval) clearInterval(deckTimerInterval);
-      deckTimerInterval = setInterval(() => {
-        const sec = Math.floor((Date.now() - deckStartedAt) / 1000);
-        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-        const ss = String(sec % 60).padStart(2, '0');
-        if ($('deckTimer')) $('deckTimer').textContent = `${mm}:${ss}`;
-      }, 1000);
-      this.renderSlide();
-    },
-
-    close() {
-      this.stopAuto();
-      if (deckTimerInterval) {
-        clearInterval(deckTimerInterval);
-        deckTimerInterval = null;
-      }
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-      const overlay = $('judgeDeckOverlay');
-      if (overlay) overlay.classList.remove('open');
-    },
-
-    next() {
-      if (deckIndex < JUDGE_SLIDES.length - 1) {
-        deckIndex++;
-        this.renderSlide();
-      } else {
-        this.stopAuto();
-      }
-    },
-
-    prev() {
-      if (deckIndex > 0) {
-        deckIndex--;
-        this.renderSlide();
-      }
-    },
-
-    goTo(idx) {
-      deckIndex = Math.max(0, Math.min(JUDGE_SLIDES.length - 1, idx));
-      this.renderSlide();
-    },
-
-    toggleFullscreen() {
-      const overlay = $('judgeDeckOverlay');
-      if (!overlay) return;
-      if (!document.fullscreenElement) {
-        if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-    },
-
-    toggleAuto() {
-      if (deckAutoTimer) {
-        this.stopAuto();
-        return;
-      }
-      if ($('deckAutoBtn')) $('deckAutoBtn').textContent = 'Pause Walkthrough';
-      deckAutoTimer = setInterval(() => {
-        if (deckIndex >= JUDGE_SLIDES.length - 1) {
-          this.stopAuto();
-        } else {
-          this.next();
-        }
-      }, 6500);
-    },
-
-    stopAuto() {
-      if (deckAutoTimer) {
-        clearInterval(deckAutoTimer);
-        deckAutoTimer = null;
-      }
-      if ($('deckAutoBtn')) $('deckAutoBtn').textContent = 'Auto Walkthrough';
-    },
-
-    renderSlide() {
-      const s = JUDGE_SLIDES[deckIndex];
-      if (!s) return;
-      if ($('deckKicker')) $('deckKicker').textContent = s.kicker;
-      if ($('deckTitle')) $('deckTitle').textContent = s.title;
-      if ($('deckSubtitle')) $('deckSubtitle').textContent = s.subtitle;
-      if ($('deckBody')) $('deckBody').innerHTML = s.body;
-      if ($('deckCounter')) $('deckCounter').textContent = `Slide ${s.num} / ${JUDGE_SLIDES.length}`;
-      if ($('deckProgress')) $('deckProgress').style.width = `${Math.round((s.num / JUDGE_SLIDES.length) * 100)}%`;
-      if ($('deckPrevBtn')) $('deckPrevBtn').disabled = deckIndex === 0;
-      if ($('deckNextBtn')) $('deckNextBtn').disabled = deckIndex === JUDGE_SLIDES.length - 1;
-
-      this.syncLiveSlideTelemetry();
-    },
-
-    syncLiveSlideTelemetry() {
-      const st = engine.state;
-      if ($('deckVisionStatus')) {
-        const v = st.vision;
-        $('deckVisionStatus').innerHTML = `
-          <div><strong>Mode:</strong> ${v.mode === 'LIVE_CAMERA' && v.modelAvailable ? 'Live YOLO Camera' : 'Simulated Vision Demo'}</div>
-          <div><strong>Model:</strong> ${esc(v.modelName || 'None loaded (Simulation active)')}</div>
-          <div><strong>Detections:</strong> ${v.counts.totalVehicles} vehicles · ${v.counts.person} pedestrians</div>
-          <div><strong>Risk Category:</strong> <span class="badge badge-${st.risk.category === 'CRITICAL' ? 'red' : st.risk.category === 'WARNING' ? 'amber' : 'green'}">${st.risk.category}</span></div>
-        `;
-      }
-      if ($('deckTwinStatus')) {
-        $('deckTwinStatus').innerHTML = `
-          <div><strong>Traffic Light:</strong> ${st.trafficLight.toUpperCase()}${st.flashingRed ? ' (FLASHING)' : ''}</div>
-          <div><strong>Crossing:</strong> ${st.crossingActive ? 'Active (' + st.countdown + 's)' : 'Standby'}</div>
-          <div><strong>Sensor 01 / 02:</strong> ${st.sensor1} cm / ${st.sensor2} cm</div>
-          <div><strong>Vehicles in Twin:</strong> ${st.digitalTwin.vehicles.length}</div>
-        `;
-      }
-    }
-  };
-
-  // Keyboard navigation for Judge Presentation Mode
-  document.addEventListener('keydown', e => {
-    const overlay = $('judgeDeckOverlay');
-    if (!overlay || !overlay.classList.contains('open')) return;
-    if (e.key === 'ArrowRight' || e.key === ' ') {
-      e.preventDefault();
-      SafeCrossDeck.next();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      SafeCrossDeck.prev();
-    } else if (e.key === 'Escape') {
-      SafeCrossDeck.close();
-    } else if (e.key === 'f' || e.key === 'F') {
-      SafeCrossDeck.toggleFullscreen();
-    }
-  });
-
-  // ========================================================================
   // JUDGE Q&A CONTROLLER
   // ========================================================================
   let qaVisible = new Set();
@@ -913,7 +467,7 @@
   };
 
   // ========================================================================
-  // MODULE 14: PROFESSIONAL EXPORT CENTRE (9 BRANDED REPORTS)
+  // MODULE 14: PROFESSIONAL EXPORT CENTRE (8 BRANDED REPORTS)
   // ========================================================================
   const REPORT_META = {
     overview: '1. Project Overview Report',
@@ -923,8 +477,7 @@
     innovation: '5. Innovation Summary',
     impact: '6. Social Impact Report',
     roadmap: '7. Implementation & Scalability Roadmap',
-    presentation: '8. Complete Judge Presentation PDF (13 Slides)',
-    incidents: '9. Live Incident Report (Actual Application Records)'
+    incidents: '8. Live Incident Report (Actual Application Records)'
   };
 
   let currentReportKey = 'overview';
@@ -1053,15 +606,6 @@
         </table>
         <p style="margin-top:10px"><strong>Potential Adoption Partners (Proposed, Not Formally Approved):</strong> Kendriya Vidyalaya Sangathan, Municipal corporations, Traffic police, Hospitals, Road safety departments, Smart city projects, RWAs, CSR programmes, NGOs.</p>
       ` + footer('Page 1 of 1');
-    } else if (key === 'presentation') {
-      body = JUDGE_SLIDES.map((s, idx) => `
-        <div class="export-slide-block">
-          <div style="font-size:0.72rem;font-weight:700;opacity:0.7">${esc(s.kicker)}</div>
-          <h3 style="margin:4px 0">${s.num}. ${esc(s.title)} — <span style="font-weight:400">${esc(s.subtitle)}</span></h3>
-          <div>${s.body}</div>
-          ${footer(`Slide ${idx + 1} of ${JUDGE_SLIDES.length}`)}
-        </div>
-      `).join('');
     } else if (key === 'incidents') {
       const rows = st.incidents.length
         ? st.incidents.map(inc => `
@@ -1106,13 +650,6 @@
     }
   };
 
-  engine.subscribe(() => {
-    const overlay = $('judgeDeckOverlay');
-    if (overlay && overlay.classList.contains('open')) {
-      SafeCrossDeck.syncLiveSlideTelemetry();
-    }
-  });
-
   document.addEventListener('DOMContentLoaded', () => {
     SafeCrossInnovation.selectArchNode('proc-esp');
     SafeCrossInnovation.selectPin('s1');
@@ -1124,7 +661,6 @@
   });
 
   global.SafeCrossInnovation = SafeCrossInnovation;
-  global.SafeCrossDeck = SafeCrossDeck;
   global.SafeCrossQA = SafeCrossQA;
   global.SafeCrossExport = SafeCrossExport;
 })(window);
