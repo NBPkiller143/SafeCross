@@ -140,11 +140,15 @@ Clone or download the repository and open `index.html` directly in any modern br
 
 ### Option B: Full Stack with Local Python AI Vision Server
 1. Ensure **Python 3.10+** is installed.
-2. Install dependencies:
+2. Install web server dependency (used for Vercel & lightweight Flask hosting):
    ```bash
    pip install -r requirements.txt
    ```
-3. *(Optional for live AI object detection)* Place a compatible Ultralytics YOLO weights file (such as `yolov8n.pt` or `yolo11n.pt`) inside `models/`. See [models/README.md](models/README.md) for details.
+3. *(Optional for local live AI object detection)* Install OpenCV + YOLO dependencies:
+   ```bash
+   pip install -r requirements-ai.txt
+   ```
+4. Place a compatible Ultralytics YOLO weights file (such as `yolov8n.pt` or `yolo11n.pt`) inside `models/`. See [models/README.md](models/README.md) for details.
 
 ---
 

@@ -11,9 +11,17 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import cv2
-import numpy as np
-from flask import Flask, jsonify, request, send_from_directory
+try:
+    import cv2  # type: ignore
+except ImportError:
+    cv2 = None
+
+try:
+    import numpy as np  # type: ignore
+except ImportError:
+    np = None
+
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = BASE_DIR / "models"
@@ -26,7 +34,7 @@ SUPPORTED_CLASSES = {
     7: "truck",
 }
 
-app = Flask(__name__, static_folder=str(BASE_DIR), static_url_path="")
+app = Flask(__name__, static_folder=None)
 
 _yolo_model = None
 _model_name: Optional[str] = None
@@ -86,6 +94,10 @@ def serve_index():
 
 @app.route("/<path:filename>")
 def serve_static(filename: str):
+    # Block dotfiles, hidden directories (.git, .env, .vercel), and Python/config files
+    parts = Path(filename).parts
+    if any(p.startswith(".") for p in parts) or filename.endswith((".py", ".pyc", ".txt")):
+        abort(404)
     return send_from_directory(str(BASE_DIR), filename)
 
 
@@ -94,7 +106,8 @@ def api_health():
     return jsonify({
         "status": "ok",
         "service": "SafeCross 3.0",
-        "opencv_version": cv2.__version__,
+        "opencv_available": cv2 is not None,
+        "opencv_version": cv2.__version__ if cv2 is not None else None,
         "model_available": _yolo_model is not None,
         "model_name": _model_name,
     })
@@ -104,11 +117,14 @@ def api_health():
 def api_vision_status():
     return jsonify({
         "backend_online": True,
-        "opencv_available": True,
-        "opencv_version": cv2.__version__,
+        "opencv_available": cv2 is not None,
+        "opencv_version": cv2.__version__ if cv2 is not None else None,
         "model_available": _yolo_model is not None,
         "model_name": _model_name,
-        "model_error": _model_error,
+        "model_error": _model_error if cv2 is not None else (
+            "Cloud / serverless runtime active without OpenCV/YOLO binaries. "
+            "Use AI Vision Simulation Mode online, or run locally with requirements-ai.txt."
+        ),
         "supported_classes": list(SUPPORTED_CLASSES.values()),
         "privacy": {
             "local_processing": True,
@@ -127,6 +143,14 @@ def api_reload_model():
 
 @app.route("/api/vision/detect", methods=["POST"])
 def api_vision_detect():
+    if cv2 is None or np is None:
+        return jsonify({
+            "ok": False,
+            "model_available": False,
+            "error": "OpenCV/NumPy not installed in this runtime. Use AI Vision Simulation Mode or install requirements-ai.txt locally.",
+            "detections": [],
+        }), 503
+
     if _yolo_model is None:
         return jsonify({
             "ok": False,

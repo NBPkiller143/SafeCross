@@ -37,3 +37,7 @@ desktop.ini
 *.bak
 recordings/
 temp/
+.vercel/
+
+.vercel
+.env*
