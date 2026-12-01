@@ -94,9 +94,12 @@ def serve_index():
 
 @app.route("/<path:filename>")
 def serve_static(filename: str):
-    # Block dotfiles, hidden directories (.git, .env, .vercel), and Python/config files
+    # Block dotfiles, hidden/cache directories, and non-frontend source/config files
     parts = Path(filename).parts
-    if any(p.startswith(".") for p in parts) or filename.endswith((".py", ".pyc", ".txt")):
+    if (
+        any(p.startswith(".") or p == "__pycache__" for p in parts)
+        or filename.lower().endswith((".py", ".pyc", ".txt", ".json", ".md", ".pt"))
+    ):
         abort(404)
     return send_from_directory(str(BASE_DIR), filename)
 

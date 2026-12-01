@@ -29,6 +29,7 @@
     if (global.location && global.location.protocol === 'file:') {
       engine.updateVisionState({
         backendOnline: false,
+        opencvAvailable: false,
         modelAvailable: false,
         modelName: null,
         modelError: 'Opened via file:// — Run "python server.py" to enable local OpenCV/YOLO backend. Simulation Mode ready.'
@@ -41,6 +42,7 @@
       const data = await resp.json();
       engine.updateVisionState({
         backendOnline: Boolean(data.backend_online),
+        opencvAvailable: Boolean(data.opencv_available),
         modelAvailable: Boolean(data.model_available),
         modelName: data.model_name || null,
         modelError: data.model_error || ''
@@ -48,6 +50,7 @@
     } catch (_) {
       engine.updateVisionState({
         backendOnline: false,
+        opencvAvailable: false,
         modelAvailable: false,
         modelName: null,
         modelError: 'Flask AI backend not running. Run "python server.py" for OpenCV + YOLO detection, or use AI Vision Simulation Mode.'

@@ -270,6 +270,7 @@
       cameraStatus: 'Standby',
       selectedCameraId: '',
       backendOnline: false,
+      opencvAvailable: false,
       modelAvailable: false,
       modelName: null,
       modelError: 'Checking local Flask AI backend...',

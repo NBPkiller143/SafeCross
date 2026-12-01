@@ -726,7 +726,9 @@
     if ($('visEngineBadge')) {
       $('visEngineBadge').textContent = v.modelAvailable
         ? 'YOLO READY (' + v.modelName + ')'
-        : (v.backendOnline ? 'OPENCV READY · NO MODEL' : 'LOCAL SIMULATION');
+        : (v.backendOnline
+          ? (v.opencvAvailable ? 'OPENCV READY · NO MODEL' : 'CLOUD SIM MODE · NO OPENCV')
+          : 'LOCAL SIMULATION');
       $('visEngineBadge').className = 'badge ' + (v.modelAvailable ? 'badge-green' : 'badge-amber');
     }
     if ($('visCameraStatus')) $('visCameraStatus').textContent = v.cameraStatus;
