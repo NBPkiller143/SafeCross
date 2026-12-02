@@ -12,6 +12,7 @@ pip-wheel-metadata/
 
 # Environment & Secrets
 .env
+.env.local
 .env.*
 !.env.example
 

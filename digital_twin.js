@@ -157,6 +157,8 @@
     engine.state.digitalTwin.activeScenario = 'idle';
     engine.state.sensor1 = 380;
     engine.state.sensor2 = 390;
+    engine.state.sensor1Buffer = [];
+    engine.state.sensor2Buffer = [];
     engine.state.vehicleActive = false;
     engine.state.vehicleDist = 400;
     engine.clearDanger();
@@ -167,6 +169,8 @@
   function runTwinScenario(scenario) {
     engine.state.digitalTwin.vehicles = [];
     engine.state.digitalTwin.activeScenario = scenario;
+    engine.state.sensor1Buffer = [];
+    engine.state.sensor2Buffer = [];
     twinRunning = true;
 
     if (scenario === 'safe') {
@@ -220,12 +224,14 @@
     const isDangerScenario = engine.state.digitalTwin.activeScenario === 'danger';
 
     list.forEach(v => {
+      // Stop lines matching school-zone crosswalk geometry: Lane 1 at x = -46, Lane 2 at x = +46
       const stopLineX = v.lane === 1 ? -46 : 46;
       const shouldYield = engine.state.crossingActive && !isDangerScenario;
-      const beforeCrossing = v.lane === 1 ? (v.x < stopLineX && v.x > stopLineX - 85) : (v.x > stopLineX && v.x < stopLineX + 85);
+      const beforeStopLine = v.lane === 1 ? (v.x <= stopLineX) : (v.x >= stopLineX);
 
-      if (shouldYield && beforeCrossing) {
-        v.status = 'YIELDING (RED)';
+      // Hold vehicles at/before the stop line while pedestrian crossing is active (RED signal)
+      if (shouldYield && beforeStopLine) {
+        v.status = 'YIELDING';
         return;
       }
 
@@ -233,8 +239,15 @@
       const dir = v.lane === 1 ? 1 : -1;
       v.x += dir * v.speed * mult * dtSec;
 
-      if (v.lane === 1 && v.x > 275) v.x = -275;
-      if (v.lane === 2 && v.x < -275) v.x = 275;
+      // Only wrap vehicles around the loop when crossing is NOT active (GREEN signal)
+      if (!engine.state.crossingActive) {
+        if (v.lane === 1 && v.x > 275) v.x = -275;
+        if (v.lane === 2 && v.x < -275) v.x = 275;
+      } else {
+        // Clamp off-screen vehicles past the exit during active crossing instead of wrapping into oncoming lanes
+        if (v.lane === 1 && v.x > 275) v.x = 275;
+        if (v.lane === 2 && v.x < -275) v.x = -275;
+      }
     });
 
     const now = performance.now();
@@ -560,6 +573,7 @@
   global.SafeCrossTwin = {
     addVehicle: (type, lane) => addVehicle(type, lane),
     removeLastVehicle,
+    updatePhysics,
     startMovement: () => { twinRunning = true; engine.startSimulation(); engine.notifyUI('twinRun'); },
     pauseMovement: () => { twinRunning = false; engine.notifyUI('twinRun'); },
     isRunning: () => twinRunning,

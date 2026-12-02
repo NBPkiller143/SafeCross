@@ -1,0 +1,12 @@
+node_modules/
+.git/
+.vercel/
+.env
+.env.local
+__pycache__/
+*.pyc
+firmware/
+tests/
+screenshots/
+models/*.pt
+models/*.onnx

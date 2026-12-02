@@ -295,6 +295,59 @@
           buckets[idx]++;
         }
       });
+    } else if (tf === 'custom') {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const rawStart = state.analyticsStartDate || todayIso;
+      const rawEnd = state.analyticsEndDate || todayIso;
+      const tA = new Date(rawStart + 'T00:00:00').getTime();
+      const tB = new Date(rawEnd + 'T23:59:59.999').getTime();
+      const startMs = Math.min(tA, tB);
+      const endMs = Math.max(tA, tB);
+      const totalSpanMs = Math.max(86400000, endMs - startMs);
+      const dayCount = Math.max(1, Math.min(10, Math.ceil(totalSpanMs / 86400000)));
+      const bucketMs = totalSpanMs / dayCount;
+
+      labels = [];
+      buckets = [];
+      for (let i = 0; i < dayCount; i++) {
+        const d = new Date(startMs + i * bucketMs);
+        labels.push(d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+        buckets.push(0);
+      }
+
+      state.requestTimestamps.forEach(ts => {
+        const ms = new Date(ts).getTime();
+        if (ms >= startMs && ms <= endMs) {
+          const idx = Math.max(0, Math.min(dayCount - 1, Math.floor((ms - startMs) / bucketMs)));
+          buckets[idx]++;
+        }
+      });
+
+      // Filter timestamped distanceSamples when available; retain numeric fallback cleanly
+      const logs = Array.isArray(state.distanceSampleLogs) ? state.distanceSampleLogs : [];
+      const filteredSamples = logs.length
+        ? logs.filter(s => {
+            const ms = new Date(s.timestamp).getTime();
+            return ms >= startMs && ms <= endMs;
+          }).map(s => s.value)
+        : state.distanceSamples;
+
+      const customAvg = filteredSamples.length
+        ? Math.round(filteredSamples.reduce((a, b) => a + b, 0) / filteredSamples.length)
+        : 0;
+
+      return {
+        isDemo: false,
+        labels,
+        requests: buckets,
+        safe: state.safeCrossings,
+        danger: state.totalDanger,
+        s1: state.s1Detections,
+        s2: state.s2Detections,
+        dailyLabels: labels,
+        dailyValues: buckets,
+        avgDist: customAvg
+      };
     } else {
       labels = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'];
       buckets = [0, 0, 0, 0];
@@ -682,8 +735,9 @@
     // 11. Incidents Page
     renderIncidents(state);
 
-    // 12. Hardware Page
+    // 12. Hardware Page & Hardware Test Page
     renderHardware(state, hardware, settings);
+    renderHardwareTest(state, hardware, settings);
 
     // 13. Analytics Page (render charts when active)
     if (state.currentPage === 'analytics') {
@@ -974,9 +1028,89 @@
     }
   }
 
+  function renderHardwareTest(state, hardware, settings) {
+    if (!$('hwTestGpioTable')) return;
+
+    const statusBadge = $('hwTestConnBadge');
+    if (statusBadge) {
+      const ws = hardware.wsStatus || 'DISCONNECTED';
+      statusBadge.textContent = ws;
+      statusBadge.className = 'badge ' + (
+        ws === 'CONNECTED' ? 'badge-green'
+          : ws === 'CONNECTING' ? 'badge-amber'
+            : ws === 'ERROR' ? 'badge-red' : 'badge-muted'
+      );
+    }
+
+    if ($('hwTestSignal')) {
+      $('hwTestSignal').textContent = hardware.wsStatus === 'CONNECTED' && hardware.signalRssi !== null
+        ? `Signal: ${hardware.signalRssi} dBm (Strong)`
+        : 'Signal: Local Sim (No RF)';
+    }
+
+    if ($('hwTestModePill')) {
+      $('hwTestModePill').textContent = hardware.wsStatus === 'CONNECTED' ? 'ESP32 LIVE' : hardware.mode;
+      $('hwTestModePill').className = 'badge ' + (hardware.wsStatus === 'CONNECTED' ? 'badge-green' : 'badge-cyan');
+    }
+
+    if ($('hwTestEndpoint') && !$('hwTestEndpoint').matches(':focus') && !$('hwTestEndpoint').dataset.edited) {
+      $('hwTestEndpoint').value = settings.hardwareEndpoint || 'ws://192.168.4.1/ws';
+    }
+
+    if ($('hwTestStatusNote')) {
+      $('hwTestStatusNote').textContent = hardware.hardwareError
+        || (hardware.wsStatus === 'CONNECTED'
+          ? 'Live ESP32 telemetry stream active over WebSocket.'
+          : 'Ready to link physical ESP32 controller over WebSocket or run diagnostic commands against the local engine state.');
+    }
+
+    const pinRows = [
+      { pin: 'GPIO 4', fn: 'Pedestrian Button', mode: 'INPUT_PULLUP', live: state.crossingActive ? 'LOW (Pressed)' : 'HIGH (Idle)' },
+      { pin: 'GPIO 25', fn: 'Traffic Red LED', mode: 'OUTPUT', live: state.flashingRed ? 'FLASHING' : state.trafficLight === 'red' ? 'HIGH (ON)' : 'LOW (OFF)' },
+      { pin: 'GPIO 26', fn: 'Traffic Yellow LED', mode: 'OUTPUT', live: state.trafficLight === 'yellow' ? 'HIGH (ON)' : 'LOW (OFF)' },
+      { pin: 'GPIO 27', fn: 'Traffic Green LED', mode: 'OUTPUT', live: state.trafficLight === 'green' && !state.flashingRed ? 'HIGH (ON)' : 'LOW (OFF)' },
+      { pin: 'GPIO 23', fn: 'Warning Buzzer', mode: 'OUTPUT (PWM)', live: state.buzzer ? `ACTIVE (${state.buzzerMode})` : 'OFF' },
+      { pin: 'GPIO 5', fn: 'Sensor 1 TRIG', mode: 'OUTPUT', live: state.sensor1Online ? '10µs Pulse' : 'FAULT' },
+      { pin: 'GPIO 18', fn: 'Sensor 1 ECHO (3.3V)', mode: 'INPUT', live: state.sensor1Online ? `${state.sensor1} cm` : 'OFFLINE' },
+      { pin: 'GPIO 19', fn: 'Sensor 2 TRIG', mode: 'OUTPUT', live: state.sensor2Online ? '10µs Pulse' : 'FAULT' },
+      { pin: 'GPIO 21', fn: 'Sensor 2 ECHO (3.3V)', mode: 'INPUT', live: state.sensor2Online ? `${state.sensor2} cm` : 'OFFLINE' }
+    ];
+
+    $('hwTestGpioTable').innerHTML = pinRows.map(r => `
+      <tr>
+        <td class="mono" style="color:var(--cyan)">${r.pin}</td>
+        <td><strong>${escapeHtml(r.fn)}</strong></td>
+        <td><span class="badge badge-muted">${escapeHtml(r.mode)}</span></td>
+        <td class="mono">${escapeHtml(r.live)}</td>
+      </tr>
+    `).join('');
+
+    const logBox = $('hwTestSerialLog');
+    if (logBox) {
+      logBox.innerHTML = hardware.serialLog.length
+        ? hardware.serialLog.map(entry => {
+            const clr = entry.direction === 'ERR' ? '#f87171' : entry.direction === 'RX' ? '#34d399' : '#38bdf8';
+            return `<div><span style="color:#64748b">[${escapeHtml(entry.time)}]</span> <strong style="color:${clr}">${escapeHtml(entry.direction)}</strong> ${escapeHtml(entry.line)}</div>`;
+          }).join('')
+        : '<div style="color:var(--text-muted)">Waiting for telemetry packets... Click "Read Sensors" or "Connect Hardware".</div>';
+    }
+  }
+
   function renderAnalytics(state) {
     const ds = getAnalyticsDataset(state);
     const hasReal = state.totalRequests > 0 || state.sensorDetections > 0;
+
+    if ($('anaStartDate') && state.analyticsStartDate && !$('anaStartDate').value) {
+      $('anaStartDate').value = state.analyticsStartDate;
+    }
+    if ($('anaEndDate') && state.analyticsEndDate && !$('anaEndDate').value) {
+      $('anaEndDate').value = state.analyticsEndDate;
+    }
+    if ($('anaRangeSummary')) {
+      $('anaRangeSummary').textContent = state.analyticsTimeframe === 'custom'
+        ? `Showing custom range: ${state.analyticsStartDate} → ${state.analyticsEndDate}`
+        : `Showing timeframe: ${state.analyticsTimeframe.toUpperCase()}`;
+    }
 
     if ($('analyticsDemoBanner')) {
       $('analyticsDemoBanner').style.display = (!hasReal || state.showSampleAnalyticsPreview) ? 'flex' : 'none';
@@ -1000,7 +1134,7 @@
   // 4. NAVIGATION, DRAWERS & SETTINGS BINDINGS
   // ========================================================================
   function showPage(pageName, btnEl) {
-    const valid = ['showcase', 'architecture', 'impact-cost', 'qa', 'export-centre', 'command', 'monitoring', 'vision', 'digital-twin', 'simulation', 'analytics', 'incidents', 'hardware', 'settings'];
+    const valid = ['showcase', 'architecture', 'impact-cost', 'qa', 'export-centre', 'command', 'monitoring', 'vision', 'digital-twin', 'simulation', 'analytics', 'incidents', 'hardware', 'hardware-test', 'settings'];
     const target = valid.includes(pageName) ? pageName : 'showcase';
     engine.state.currentPage = target;
 
@@ -1140,6 +1274,52 @@
       engine.state.analyticsTimeframe = tf;
       document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('active-toggle', b.dataset.tf === tf));
       renderAnalytics(engine.state);
+    },
+    applyCustomDateRange: () => {
+      const startVal = $('anaStartDate') ? $('anaStartDate').value : '';
+      const endVal = $('anaEndDate') ? $('anaEndDate').value : '';
+      if (startVal) engine.state.analyticsStartDate = startVal;
+      if (endVal) engine.state.analyticsEndDate = endVal;
+      engine.state.analyticsTimeframe = 'custom';
+      document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('active-toggle', b.dataset.tf === 'custom'));
+      renderAnalytics(engine.state);
+    },
+    connectHardwareTest: () => {
+      const ep = $('hwTestEndpoint') ? $('hwTestEndpoint').value : engine.settings.hardwareEndpoint;
+      engine.saveSettings({ hardwareEndpoint: ep });
+      engine.hardware.connectWebSocket(ep);
+      render(engine.state, engine.settings, engine.hardware);
+    },
+    disconnectHardwareTest: () => {
+      engine.hardware.disconnectWebSocket(false);
+      render(engine.state, engine.settings, engine.hardware);
+    },
+    testHardwareAction: action => {
+      if (action === 'red') {
+        engine.hardware.sendCommand('TEST_RED');
+        engine.setTrafficLight('red', false);
+      } else if (action === 'buzzer') {
+        engine.hardware.sendCommand('TEST_BUZZER');
+        engine.setBuzzer(true, 'TEST');
+        setTimeout(() => {
+          if (!engine.state.crossingActive && !engine.state.dangerActive) engine.setBuzzer(false, 'OFF');
+        }, 450);
+      } else if (action === 'sensors') {
+        engine.hardware.sendCommand('READ_SENSORS');
+        engine.evaluateSensors();
+        const pkt = JSON.stringify({
+          sensor1: engine.state.sensor1,
+          sensor2: engine.state.sensor2,
+          crossing: engine.state.crossingActive,
+          danger: engine.state.dangerActive
+        });
+        engine.hardware.appendSerialLog('RX', pkt);
+      }
+      render(engine.state, engine.settings, engine.hardware);
+    },
+    clearSerialLog: () => {
+      engine.hardware.serialLog = [];
+      renderHardwareTest(engine.state, engine.hardware, engine.settings);
     },
     toggleSampleAnalytics: () => {
       engine.state.showSampleAnalyticsPreview = !engine.state.showSampleAnalyticsPreview;

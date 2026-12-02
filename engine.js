@@ -45,6 +45,7 @@
   const SafeCrossStorage = {
     loadSettings() {
       try {
+        if (typeof localStorage === 'undefined') return { ...DEFAULT_SETTINGS };
         const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
         if (!raw) return { ...DEFAULT_SETTINGS };
         return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
@@ -56,6 +57,7 @@
 
     saveSettings(settings) {
       try {
+        if (typeof localStorage === 'undefined') return false;
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
         return true;
       } catch (err) {
@@ -65,24 +67,25 @@
     },
 
     loadHistory() {
+      const empty = {
+        totalRequests: 0,
+        safeCrossings: 0,
+        totalDanger: 0,
+        sensorDetections: 0,
+        s1Detections: 0,
+        s2Detections: 0,
+        distanceSamples: [],
+        distanceSampleLogs: [],
+        requestTimestamps: [],
+        alerts: [],
+        incidents: [],
+        incidentSeq: 1001,
+        alertSeq: 1
+      };
       try {
+        if (typeof localStorage === 'undefined') return empty;
         const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
-        if (!raw) {
-          return {
-            totalRequests: 0,
-            safeCrossings: 0,
-            totalDanger: 0,
-            sensorDetections: 0,
-            s1Detections: 0,
-            s2Detections: 0,
-            distanceSamples: [],
-            requestTimestamps: [],
-            alerts: [],
-            incidents: [],
-            incidentSeq: 1001,
-            alertSeq: 1
-          };
-        }
+        if (!raw) return empty;
         const parsed = JSON.parse(raw);
         return {
           totalRequests: Number(parsed.totalRequests) || 0,
@@ -92,6 +95,7 @@
           s1Detections: Number(parsed.s1Detections) || 0,
           s2Detections: Number(parsed.s2Detections) || 0,
           distanceSamples: Array.isArray(parsed.distanceSamples) ? parsed.distanceSamples.slice(-500) : [],
+          distanceSampleLogs: Array.isArray(parsed.distanceSampleLogs) ? parsed.distanceSampleLogs.slice(-500) : [],
           requestTimestamps: Array.isArray(parsed.requestTimestamps) ? parsed.requestTimestamps.slice(-500) : [],
           alerts: Array.isArray(parsed.alerts) ? parsed.alerts.slice(0, 200) : [],
           incidents: Array.isArray(parsed.incidents) ? parsed.incidents.slice(0, 200) : [],
@@ -100,25 +104,13 @@
         };
       } catch (err) {
         console.warn('SafeCrossStorage.loadHistory fallback:', err);
-        return {
-          totalRequests: 0,
-          safeCrossings: 0,
-          totalDanger: 0,
-          sensorDetections: 0,
-          s1Detections: 0,
-          s2Detections: 0,
-          distanceSamples: [],
-          requestTimestamps: [],
-          alerts: [],
-          incidents: [],
-          incidentSeq: 1001,
-          alertSeq: 1
-        };
+        return empty;
       }
     },
 
     saveHistory(history) {
       try {
+        if (typeof localStorage === 'undefined') return false;
         localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
         return true;
       } catch (err) {
@@ -129,6 +121,7 @@
 
     clearHistory() {
       try {
+        if (typeof localStorage === 'undefined') return false;
         localStorage.removeItem(STORAGE_KEYS.HISTORY);
         return true;
       } catch (err) {
@@ -144,6 +137,10 @@
     mode: 'SIMULATION', // 'SIMULATION' | 'HARDWARE'
     controllerConnected: false,
     wifiStatus: 'Not Linked (Local Sim)',
+    signalRssi: null,
+    wsSocket: null,
+    wsStatus: 'DISCONNECTED', // 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'ERROR'
+    serialLog: [],
     lastCommunication: null,
     hardwareError: null,
     pins: [
@@ -158,6 +155,15 @@
       { component: 'Ultrasonic Sensor 2 — ECHO', gpio: 'GPIO 21', direction: 'INPUT (3.3V)', notes: 'Requires 5V → 3.3V voltage divider' }
     ],
 
+    appendSerialLog(direction, line) {
+      this.serialLog.unshift({
+        time: new Date().toLocaleTimeString('en-GB'),
+        direction,
+        line
+      });
+      if (this.serialLog.length > 80) this.serialLog.length = 80;
+    },
+
     requestHardwareMode(endpoint) {
       this.mode = 'HARDWARE';
       this.controllerConnected = false;
@@ -169,7 +175,110 @@
       };
     },
 
+    connectWebSocket(endpoint) {
+      const targetUrl = (endpoint || settings.hardwareEndpoint || 'ws://192.168.4.1/ws').trim();
+      this.disconnectWebSocket(true);
+      this.wsStatus = 'CONNECTING';
+      this.wifiStatus = 'Connecting to ' + targetUrl;
+      this.hardwareError = null;
+      this.appendSerialLog('SYS', 'Attempting WebSocket connection to ' + targetUrl + ' ...');
+      notifyUI('hardwareTest');
+
+      if (typeof WebSocket === 'undefined') {
+        this.wsStatus = 'ERROR';
+        this.wifiStatus = 'WebSocket Unsupported';
+        this.hardwareError = 'WebSocket client not available in this environment.';
+        this.appendSerialLog('ERR', this.hardwareError);
+        notifyUI('hardwareTest');
+        return false;
+      }
+
+      try {
+        const ws = new WebSocket(targetUrl);
+        this.wsSocket = ws;
+        ws.onopen = () => {
+          this.mode = 'HARDWARE';
+          this.wsStatus = 'CONNECTED';
+          this.controllerConnected = true;
+          this.wifiStatus = 'Connected (' + targetUrl + ')';
+          this.signalRssi = -54;
+          this.lastCommunication = new Date().toISOString();
+          this.hardwareError = null;
+          this.appendSerialLog('SYS', 'Connected to ESP32 WebSocket telemetry stream.');
+          notifyUI('hardwareTest');
+        };
+        ws.onmessage = evt => {
+          const raw = String(evt.data || '');
+          this.appendSerialLog('RX', raw);
+          try {
+            const pkt = JSON.parse(raw);
+            this.ingestTelemetryPacket(pkt);
+          } catch (_) {
+            // Non-JSON serial line logged as-is
+          }
+          notifyUI('hardwareTest');
+        };
+        ws.onerror = () => {
+          this.wsStatus = 'ERROR';
+          this.controllerConnected = false;
+          this.signalRssi = null;
+          this.wifiStatus = 'Connection Failed';
+          this.hardwareError = 'Unable to reach ESP32 at ' + targetUrl + '. Ensure device is powered on and on the same network.';
+          this.appendSerialLog('ERR', 'WebSocket connection failed: ' + targetUrl);
+          notifyUI('hardwareTest');
+        };
+        ws.onclose = () => {
+          if (this.wsStatus === 'CONNECTED') {
+            this.wsStatus = 'DISCONNECTED';
+            this.wifiStatus = 'Disconnected';
+          }
+          this.controllerConnected = false;
+          this.signalRssi = null;
+          this.wsSocket = null;
+          notifyUI('hardwareTest');
+        };
+        return true;
+      } catch (err) {
+        this.wsStatus = 'ERROR';
+        this.hardwareError = 'Invalid WebSocket URL: ' + err.message;
+        this.appendSerialLog('ERR', this.hardwareError);
+        notifyUI('hardwareTest');
+        return false;
+      }
+    },
+
+    disconnectWebSocket(silent) {
+      if (this.wsSocket) {
+        try { this.wsSocket.close(); } catch (_) {}
+        this.wsSocket = null;
+      }
+      this.wsStatus = 'DISCONNECTED';
+      this.controllerConnected = false;
+      this.signalRssi = null;
+      if (!silent) {
+        this.wifiStatus = this.mode === 'SIMULATION' ? 'Simulated Local Loop' : 'Disconnected';
+        this.appendSerialLog('SYS', 'WebSocket disconnected.');
+        notifyUI('hardwareTest');
+      }
+    },
+
+    sendCommand(cmd) {
+      if (this.wsSocket && this.wsStatus === 'CONNECTED') {
+        try {
+          this.wsSocket.send(cmd);
+          this.appendSerialLog('TX', cmd);
+          return true;
+        } catch (err) {
+          this.appendSerialLog('ERR', 'Send failed: ' + err.message);
+          return false;
+        }
+      }
+      this.appendSerialLog('TX (SIM)', cmd + ' [No physical ESP32 linked — executed on simulation model]');
+      return false;
+    },
+
     setSimulationMode() {
+      this.disconnectWebSocket(true);
       this.mode = 'SIMULATION';
       this.controllerConnected = false;
       this.wifiStatus = 'Simulated Local Loop';
@@ -182,11 +291,12 @@
       if (!packet || typeof packet !== 'object') return false;
       this.lastCommunication = new Date().toISOString();
       this.controllerConnected = true;
+      if (typeof packet.rssi === 'number') this.signalRssi = packet.rssi;
       this.wifiStatus = 'Connected (ESP32 Live)';
       this.hardwareError = null;
       if (typeof packet.sensor1 === 'number') state.sensor1 = Math.max(2, Math.min(400, packet.sensor1));
       if (typeof packet.sensor2 === 'number') state.sensor2 = Math.max(2, Math.min(400, packet.sensor2));
-      if (packet.buttonPressed) engine.requestCrossing();
+      if (packet.buttonPressed || packet.crossing === true) engine.requestCrossing();
       engine.evaluateSensors();
       return true;
     }
@@ -210,9 +320,11 @@
     dangerThreshold: settings.dangerThreshold,
     cautionManual: false,
 
-    // Sensors
+    // Sensors (raw + 5-sample median filter buffers)
     sensor1: 380,
     sensor2: 390,
+    sensor1Buffer: [],
+    sensor2Buffer: [],
     sensor1Online: true,
     sensor2Online: true,
     controllerOnline: true,
@@ -241,6 +353,7 @@
     s1Detections: persisted.s1Detections,
     s2Detections: persisted.s2Detections,
     distanceSamples: persisted.distanceSamples,
+    distanceSampleLogs: persisted.distanceSampleLogs,
     requestTimestamps: persisted.requestTimestamps,
     alerts: persisted.alerts,
     incidents: persisted.incidents,
@@ -250,6 +363,8 @@
 
     // Filters & Analytics
     analyticsTimeframe: 'today',
+    analyticsStartDate: new Date().toISOString().slice(0, 10),
+    analyticsEndDate: new Date().toISOString().slice(0, 10),
     showSampleAnalyticsPreview: false,
     incidentFilter: 'all',
     incidentSearch: '',
@@ -381,6 +496,7 @@
       s1Detections: state.s1Detections,
       s2Detections: state.s2Detections,
       distanceSamples: state.distanceSamples.slice(-500),
+      distanceSampleLogs: state.distanceSampleLogs.slice(-500),
       requestTimestamps: state.requestTimestamps.slice(-500),
       alerts: state.alerts.slice(0, 200),
       incidents: state.incidents.slice(0, 200),
@@ -408,6 +524,32 @@
     if (dist <= state.dangerThreshold) return 'DANGER';
     if (dist <= state.dangerThreshold * 2) return 'WARNING';
     return 'SAFE';
+  }
+
+  /**
+   * Compute median of a numeric array without mutating the original buffer.
+   */
+  function computeMedian(values) {
+    if (!Array.isArray(values) || values.length === 0) return 0;
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 1) return sorted[mid];
+    return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  }
+
+  /**
+   * Maintain a 5-sample sliding buffer and reject sudden ultrasonic jumps (>100 cm).
+   */
+  function pushFilteredSample(buffer, rawVal, fallbackVal) {
+    const val = Number(rawVal);
+    if (!Number.isFinite(val)) return buffer.length ? computeMedian(buffer) : fallbackVal;
+    if (buffer.length > 0 && Math.abs(val - buffer[buffer.length - 1]) > 100) {
+      // Reject noisy spike exceeding 100cm single-sample jump
+      return computeMedian(buffer);
+    }
+    buffer.push(val);
+    if (buffer.length > 5) buffer.shift();
+    return computeMedian(buffer);
   }
 
   function createAlert(type, description, sensorLabel, distanceCm) {
@@ -473,6 +615,8 @@
     },
 
     classifyDistance,
+    computeMedian,
+    pushFilteredSample,
 
     getSensorAvailabilityPct() {
       if (!state.controllerOnline || (SafeCrossHardware.mode === 'HARDWARE' && !SafeCrossHardware.controllerConnected)) {
@@ -553,21 +697,38 @@
       if (SafeCrossHardware.mode === 'HARDWARE' && !SafeCrossHardware.controllerConnected) {
         return;
       }
-      const s1Class = classifyDistance(state.sensor1, state.sensor1Online);
-      const s2Class = classifyDistance(state.sensor2, state.sensor2Online);
 
-      if (state.sensor1Online) state.distanceSamples.push(state.sensor1);
-      if (state.sensor2Online) state.distanceSamples.push(state.sensor2);
-      if (state.distanceSamples.length > 500) state.distanceSamples.shift();
+      // Apply 5-sample median filter with >100cm spike rejection per sensor
+      const filtered1 = state.sensor1Online
+        ? pushFilteredSample(state.sensor1Buffer, state.sensor1, state.sensor1)
+        : state.sensor1;
+      const filtered2 = state.sensor2Online
+        ? pushFilteredSample(state.sensor2Buffer, state.sensor2, state.sensor2)
+        : state.sensor2;
 
-      // Check active crossing danger
+      const s1Class = classifyDistance(filtered1, state.sensor1Online);
+      const s2Class = classifyDistance(filtered2, state.sensor2Online);
+
+      const sampleIso = new Date().toISOString();
+      if (state.sensor1Online) {
+        state.distanceSamples.push(filtered1);
+        state.distanceSampleLogs.push({ value: filtered1, timestamp: sampleIso });
+      }
+      if (state.sensor2Online) {
+        state.distanceSamples.push(filtered2);
+        state.distanceSampleLogs.push({ value: filtered2, timestamp: sampleIso });
+      }
+      if (state.distanceSamples.length > 500) state.distanceSamples = state.distanceSamples.slice(-500);
+      if (state.distanceSampleLogs.length > 500) state.distanceSampleLogs = state.distanceSampleLogs.slice(-500);
+
+      // Check active crossing danger using filtered median distances
       let dangerTriggered = false;
       if (state.crossingActive) {
         if (s1Class === 'DANGER') {
-          this.triggerDanger(1, state.sensor1);
+          this.triggerDanger(1, filtered1);
           dangerTriggered = true;
         } else if (s2Class === 'DANGER') {
-          this.triggerDanger(2, state.sensor2);
+          this.triggerDanger(2, filtered2);
           dangerTriggered = true;
         }
       }
@@ -586,17 +747,17 @@
           warningCooldown[1] = now;
           state.sensorDetections++;
           state.s1Detections++;
-          const wMsg = 'Approaching vehicle detected at ' + state.sensor1 + ' cm on West approach.';
-          createAlert('WARNING', wMsg, 'Sensor 01 (West)', state.sensor1);
-          createIncident('WARNING', 'Sensor 01 (West)', state.sensor1, wMsg);
+          const wMsg = 'Approaching vehicle detected at ' + filtered1 + ' cm on West approach.';
+          createAlert('WARNING', wMsg, 'Sensor 01 (West)', filtered1);
+          createIncident('WARNING', 'Sensor 01 (West)', filtered1, wMsg);
         }
         if (s2Class === 'WARNING' && now - warningCooldown[2] > 7000) {
           warningCooldown[2] = now;
           state.sensorDetections++;
           state.s2Detections++;
-          const wMsg = 'Approaching vehicle detected at ' + state.sensor2 + ' cm on East approach.';
-          createAlert('WARNING', wMsg, 'Sensor 02 (East)', state.sensor2);
-          createIncident('WARNING', 'Sensor 02 (East)', state.sensor2, wMsg);
+          const wMsg = 'Approaching vehicle detected at ' + filtered2 + ' cm on East approach.';
+          createAlert('WARNING', wMsg, 'Sensor 02 (East)', filtered2);
+          createIncident('WARNING', 'Sensor 02 (East)', filtered2, wMsg);
         }
       }
 
@@ -889,8 +1050,13 @@
       const dist = Math.max(10, Math.min(400, parseInt(val, 10) || 400));
       state.vehicleDist = dist;
       state.vehicleActive = dist < 400;
-      if (state.targetSensor === 1) state.sensor1 = dist;
-      else state.sensor2 = dist;
+      if (state.targetSensor === 1) {
+        state.sensor1 = dist;
+        state.sensor1Buffer = [];
+      } else {
+        state.sensor2 = dist;
+        state.sensor2Buffer = [];
+      }
       this.evaluateSensors();
       notifyUI('vehicleDist');
     },
@@ -925,6 +1091,8 @@
         state.sensor2 = 380;
         state.sensor1 = 395;
       }
+      state.sensor1Buffer = [];
+      state.sensor2Buffer = [];
       createAlert('INFO', 'Simulated vehicle spawned on Sensor 0' + state.targetSensor + ' approach lane (380 cm).', 'Sensor 0' + state.targetSensor, 380);
       this.evaluateSensors();
       notifyUI('vehicleSpawn');
@@ -1086,6 +1254,8 @@
       state.vehicleScenario = 'idle';
       state.sensor1 = 380;
       state.sensor2 = 390;
+      state.sensor1Buffer = [];
+      state.sensor2Buffer = [];
       state.sensor1Online = true;
       state.sensor2Online = true;
       state.controllerOnline = true;
@@ -1098,6 +1268,7 @@
         state.s1Detections = 0;
         state.s2Detections = 0;
         state.distanceSamples = [];
+        state.distanceSampleLogs = [];
         state.requestTimestamps = [];
         state.alerts = [];
         state.incidents = [];
@@ -1406,7 +1577,7 @@
   };
 
   // Ambient subtle sensor jitter when simulation is running and idle
-  setInterval(() => {
+  const ambientInterval = setInterval(() => {
     if (!state.simRunning || state.presentationMode) return;
     if (SafeCrossHardware.mode === 'HARDWARE') return;
     if (!settings.ambientJitter) return;
@@ -1417,6 +1588,7 @@
       notifyUI('jitter');
     }
   }, 1800);
+  if (typeof ambientInterval.unref === 'function') ambientInterval.unref();
 
   // Initialize first log entry
   if (state.activityLog.length === 0) {
@@ -1445,5 +1617,9 @@
   global.simDangerScenario = () => engine.simDangerScenario();
   global.resetSimulation = () => engine.resetSimulation();
   global.startDemo = () => engine.startPresentationMode();
-})(window);
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = engine;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
 

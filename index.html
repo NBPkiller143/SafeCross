@@ -85,6 +85,7 @@
       <button class="nav-tab" data-page="analytics" onclick="showPage('analytics', this)">Analytics</button>
       <button class="nav-tab" data-page="incidents" onclick="showPage('incidents', this)">Incident Reports</button>
       <button class="nav-tab" data-page="hardware" onclick="showPage('hardware', this)">Hardware</button>
+      <button class="nav-tab" data-page="hardware-test" onclick="showPage('hardware-test', this)">Hardware Test</button>
       <button class="nav-tab" data-page="settings" onclick="showPage('settings', this)">Settings</button>
     </div>
     <span class="mono" style="font-size:0.71rem;color:var(--text-muted);white-space:nowrap">Theme 5: Surakshit Bharat · Track A</span>
@@ -1295,13 +1296,27 @@
         <h2>Traffic &amp; Safety Analytics</h2>
         <p>Performance telemetry derived from actual recorded session data, with optional explicitly-labeled demo preview.</p>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" class="no-print">
         <button class="btn btn-sm active-toggle" data-tf="today" onclick="SafeCrossUI.setTimeframe('today')">Today</button>
         <button class="btn btn-sm" data-tf="7d" onclick="SafeCrossUI.setTimeframe('7d')">Last 7 Days</button>
         <button class="btn btn-sm" data-tf="30d" onclick="SafeCrossUI.setTimeframe('30d')">Last 30 Days</button>
+        <button class="btn btn-sm" data-tf="custom" onclick="SafeCrossUI.setTimeframe('custom')">Custom Range</button>
         <button class="btn btn-sm btn-cyan" onclick="SafeCrossEngine.exportAnalyticsCSV()">Export CSV</button>
         <button class="btn btn-sm" onclick="SafeCrossEngine.printReport()">Printable PDF Report</button>
       </div>
+    </div>
+
+    <div class="card no-print" id="analyticsCustomDateBar" style="margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div>
+        <label for="anaStartDate" style="display:block;font-size:0.74rem;color:var(--text-secondary);margin-bottom:4px">Start Date</label>
+        <input class="input mono" type="date" id="anaStartDate" style="width:auto;min-width:155px">
+      </div>
+      <div>
+        <label for="anaEndDate" style="display:block;font-size:0.74rem;color:var(--text-secondary);margin-bottom:4px">End Date</label>
+        <input class="input mono" type="date" id="anaEndDate" style="width:auto;min-width:155px">
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="SafeCrossUI.applyCustomDateRange()">Apply Date Range</button>
+      <span class="mono" id="anaRangeSummary" style="font-size:0.78rem;color:var(--text-secondary)">Showing timeframe: Today</span>
     </div>
 
     <div class="demo-data-banner no-print" id="analyticsDemoBanner">
@@ -1445,6 +1460,66 @@
         <div class="hw-safety-callout" style="margin-top:14px">
           <strong>CRITICAL HARDWARE SAFETY — 5V ECHO VOLTAGE DIVIDER:</strong><br>
           HC-SR04 Ultrasonic Sensor ECHO pins (GPIO 18 &amp; GPIO 21) output <strong>5V</strong> logic, whereas ESP32 GPIO pins are strictly <strong>3.3V tolerant</strong>. Always wire a resistive voltage divider (e.g., <strong>1 kΩ</strong> from ECHO to GPIO + <strong>2 kΩ</strong> from GPIO to GND → ~3.33V) to prevent permanent microcontroller damage.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       PAGE 6B: ESP32 HARDWARE LIVE TEST BENCH
+       ==================================================================== -->
+  <section class="page" id="page-hardware-test">
+    <div class="page-header">
+      <div>
+        <h2>ESP32 Hardware Test Bench &amp; Live GPIO Diagnostics</h2>
+        <p>Direct WebSocket telemetry bridge (<span class="mono">ws://192.168.4.1/ws</span>), real-time GPIO state readout, and manual actuator test triggers.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="badge badge-muted" id="hwTestConnBadge">DISCONNECTED</span>
+        <span class="badge badge-cyan mono" id="hwTestSignal">Signal: Local Sim (No RF)</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:1;min-width:240px">
+          <label for="hwTestEndpoint" style="display:block;font-size:0.76rem;color:var(--text-secondary);margin-bottom:4px">ESP32 WebSocket Endpoint</label>
+          <input class="input mono" id="hwTestEndpoint" value="ws://192.168.4.1/ws">
+        </div>
+        <button class="btn btn-primary" id="btnHwTestConnect" onclick="SafeCrossUI.connectHardwareTest()">Connect Hardware</button>
+        <button class="btn" onclick="SafeCrossUI.disconnectHardwareTest()">Disconnect</button>
+        <button class="btn btn-danger" onclick="SafeCrossUI.testHardwareAction('red')">Test Red LED</button>
+        <button class="btn btn-amber" onclick="SafeCrossUI.testHardwareAction('buzzer')">Test Buzzer</button>
+        <button class="btn btn-cyan" onclick="SafeCrossUI.testHardwareAction('sensors')">Read Sensors</button>
+      </div>
+      <div id="hwTestStatusNote" style="margin-top:10px;font-size:0.82rem;color:var(--text-secondary)">
+        Ready to link physical ESP32 controller over WebSocket or run diagnostic commands against the local engine state.
+      </div>
+    </div>
+
+    <div class="grid grid-command-sub">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Live GPIO Pin States</div>
+          <span class="badge badge-cyan" id="hwTestModePill">SIMULATION</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Pin</th><th>Function</th><th>Mode</th><th>Live Logic / Value</th></tr>
+            </thead>
+            <tbody id="hwTestGpioTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Serial Telemetry Monitor (9600 Baud)</div>
+          <button class="btn btn-sm" onclick="SafeCrossUI.clearSerialLog()">Clear Log</button>
+        </div>
+        <div id="hwTestSerialLog" class="mono" style="background:rgba(5,9,20,0.85);border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:12px;height:320px;overflow-y:auto;font-size:0.76rem;line-height:1.55;color:#cbd5e1">
+          <div style="color:var(--text-muted)">Waiting for telemetry packets... Click "Read Sensors" or "Connect Hardware".</div>
         </div>
       </div>
     </div>
