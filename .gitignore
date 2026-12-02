@@ -39,6 +39,3 @@ desktop.ini
 recordings/
 temp/
 .vercel/
-
-.vercel
-.env*
